@@ -19,7 +19,11 @@ public class ComputerEmail : Interaction
     {
         popUp = FindObjectOfType<ObjectInteraction>();
         _src = gameObject.GetComponent<AudioSource>();
+        _wasAwaiting = StoryDatastore.Instance != null && StoryDatastore.Instance.AwaitingEmailReply.Value;
+        // Show the notification straight away without the "new mail" ding; that is for replies arriving.
+        if (EmailHUDElement != null) EmailHUDElement.SetActive(!_wasAwaiting);
     }
+    private bool _wasAwaiting;
     private void Update()
     {
         if (StoryDatastore.Instance.AwaitingEmailReply.Value)
@@ -36,9 +40,12 @@ public class ComputerEmail : Interaction
         else if (!EmailHUDElement.activeInHierarchy)
         {
             EmailHUDElement.SetActive(true);
-            var random = new System.Random();
-            _src.PlayOneShot(emailSounds[random.Next(emailSounds.Count)]);
+            if (_wasAwaiting && _src != null && emailSounds != null && emailSounds.Count > 0)
+            {
+                _src.PlayOneShot(emailSounds[UnityEngine.Random.Range(0, emailSounds.Count)]);
+            }
 		}
+        _wasAwaiting = StoryDatastore.Instance.AwaitingEmailReply.Value;
     }
     public override void LoadData(StoryDatastore data)
     {
@@ -64,7 +71,7 @@ public class ComputerEmail : Interaction
     public void CloseScreen() {
         popUp.PopUpOpened = false;
         PCUI.SetActive(false);
-        Time.timeScale = _timeScale;
+        Time.timeScale = _timeScale == 0f ? _timeScale : Stopwatch.CurrentSpeed(_timeScale);
         EndAction();
     }
     public override void DoAction()

@@ -16,10 +16,10 @@ public class LoadingHider : MonoBehaviour
 			Scene scene = SceneManager.GetSceneAt(i);
 			if (scene.isLoaded && rooms.Contains(scene.name))
 			{
-				targetObject.SetActive(false);
+				if (targetObject.activeSelf) targetObject.SetActive(false);
 				return;
 			}
 		}
-		targetObject.SetActive(true);
+		if (!targetObject.activeSelf) targetObject.SetActive(true);
 	}
 }

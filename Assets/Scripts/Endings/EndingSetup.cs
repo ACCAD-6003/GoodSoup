@@ -3,7 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using UnityEditor;
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -28,7 +28,9 @@ public class EndingSetup : SerializedMonoBehaviour
     public AudioClip whoosh;
 	private void Awake()
     {
-
+        // Endings always play at normal speed, whatever the stopwatch was set to.
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
         timesBeaten++;
         ConstructStarAssigner();
         GameObject[] dontDestroyObjects = GameObject.FindGameObjectsWithTag("DontDestroyOnLoad");
@@ -56,26 +58,30 @@ public class EndingSetup : SerializedMonoBehaviour
         endingDescription.text = endingContent.Description;
         endingImage.sprite = endingContent.imageSprite;
         Globals.LastEnding = ending;
+        Globals.ShowBookOnTitle = true;
         if (!Globals.UnlockedEndings.ContainsKey(ending))
         {
             Globals.UnlockedEndings.Add(ending, stars);
+            highScoreText.text = "NEW ENDING UNLOCKED!";
+            highScoreText.color = perfectPerformanceColor;
+            doingHighScoreAnimation = true;
         }
         else 
         {
             if (stars > Globals.UnlockedEndings[ending])
             {
                 Globals.UnlockedEndings[ending] = stars;
-                highScoreText.text = $"New high score of {stars} stars!";
+                highScoreText.text = $"NEW HIGH SCORE: {stars} STAR{(stars == 1 ? "" : "S")}!";
                 highScoreText.color = perfectPerformanceColor;
             }
             else if (stars != 5)
             {
-                highScoreText.text = $"You did not surpass high score..";
+                highScoreText.text = "NO NEW HIGH SCORE THIS TIME.";
                 highScoreText.color = couldDoBetter;
             }
             else
             {
-                highScoreText.text = "Maybe try for a different ending?";
+                highScoreText.text = "ALREADY PERFECT! TRY A DIFFERENT ENDING?";
 				highScoreText.color = couldDoBetter;
 			}
             doingHighScoreAnimation = true;
@@ -115,6 +121,9 @@ public class EndingSetup : SerializedMonoBehaviour
 				catch { }
 			}
 		}
+
+        // Save as soon as an ending is earned so a crash / alt-F4 can't lose it.
+        Globals.SaveGame();
 
         foreach (GameObject obj in dontDestroyObjects)
         {

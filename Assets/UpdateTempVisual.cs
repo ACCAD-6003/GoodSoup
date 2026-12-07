@@ -23,6 +23,7 @@ public class UpdateTempVisual : MonoBehaviour
     }
     private void OnDestroy()
     {
+        if (StoryDatastore.Instance == null) return;
         StoryDatastore.Instance.ShowerTemperature.Changed -= ShowerTemperature_Changed;
     }
     private void RefreshImage() {

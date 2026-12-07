@@ -12,8 +12,12 @@ public class CycleTemp : Interaction
     {
         Debug.Log("Old Value: " + StoryDatastore.Instance.HeatSetting.Value + " New Value: " + (HeatSetting)((((int)StoryDatastore.Instance.HeatSetting.Value) + 1) % 3));
         StoryDatastore.Instance.HeatSetting.Value = (HeatSetting) ((((int) StoryDatastore.Instance.HeatSetting.Value) + 1) % 3);
-        tempImage.sprite = sprites.sprites[StoryDatastore.Instance.HeatSetting.Value];
+        RefreshSprite();
         EndAction();
+    }
+    public void RefreshSprite()
+    {
+        tempImage.sprite = sprites.sprites[StoryDatastore.Instance.HeatSetting.Value];
     }
     public override void LoadData(StoryDatastore data)
     {

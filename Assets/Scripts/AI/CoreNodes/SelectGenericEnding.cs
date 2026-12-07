@@ -8,13 +8,15 @@ namespace Assets.Scripts.AI.GeneralNodes
 {
     public class SelectGenericEnding : IEvaluateOnce
     {
-        Dictionary<StoryData<float>, Ending> endings = new Dictionary<StoryData<float>, Ending>() {
-            { StoryDatastore.Instance.Annoyance, Ending.BAD_ENDING },
-            { StoryDatastore.Instance.Paranoia, Ending.PARANOID },
-            { StoryDatastore.Instance.Happiness, Ending.GOOD_ENDING },
-        };
         public override void Run()
         {
+            // Built here rather than in a field initializer, which ran at deserialization time
+            // (before StoryDatastore necessarily exists, and in the editor outside play mode).
+            var endings = new Dictionary<StoryData<float>, Ending>() {
+                { StoryDatastore.Instance.Annoyance, Ending.BAD_ENDING },
+                { StoryDatastore.Instance.Paranoia, Ending.PARANOID },
+                { StoryDatastore.Instance.Happiness, Ending.GOOD_ENDING },
+            };
             Debug.Log("FINAL ANNOYANCE: " + StoryDatastore.Instance.Annoyance.Value);
             Debug.Log("FINAL HAPPINESS: " + StoryDatastore.Instance.Happiness.Value);
             Debug.Log("FINAL PARANOIA: " + StoryDatastore.Instance.Paranoia.Value);

@@ -7,7 +7,8 @@ namespace Assets.Scripts.AI
     {
         public readonly InteractableObject _interaction;
         private bool _performed = false;
-        public void Awake()
+        // Start, not Awake: PlayerInteraction is only assigned in InteractableObject.Awake.
+        public void Start()
         {
             _interaction.PlayerInteraction.OnActionEnding += InteractionCompleted;
         }

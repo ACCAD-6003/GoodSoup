@@ -58,9 +58,11 @@ namespace ProPixelizer.Tools
 
         #region Palette LUT Generation
 
-        public const int RESOLUTION = 16;
-        public const int DITHER_PATTERN_SIZE = 16;
-
+        /// <summary>
+        /// Dither patterns are a 4D texture of [dither index, r, g, b].
+        /// This is represented as a 2D texture, an outer 2d grid [dither, b] of inner look up values [r, g].
+        /// </summary>
+        /// <returns></returns>
         public bool Generate()
         {
             if (!Source.isReadable)
@@ -71,30 +73,41 @@ namespace ProPixelizer.Tools
             palette = new IndexedColorPalette(Source);
             palette.VConversionCurve = VConversionCurve;
 
-            Texture2D generated = new Texture2D(RESOLUTION * RESOLUTION, RESOLUTION * DITHER_PATTERN_SIZE);
+            Texture2D generated = new Texture2D(
+                IndexedColorPalette.GeneratedTextureWidth(),
+                IndexedColorPalette.GeneratedTextureHeight()
+                );
             Color[] gPixels = generated.GetPixels(); //pixel array to generate
             Debug.Log("Generating palette texture.");
 
             var pattern = UseDitherPattern ? DitherPattern : null;
-
-            for (int ditherOrder = 0; ditherOrder < DITHER_PATTERN_SIZE; ditherOrder++)
+            for (int b = 0; b < IndexedColorPalette.ColorResolution; b++)
             {
-                for (int b = 0; b < RESOLUTION; b++)
-                {
-                    Debug.Log(string.Format("Generating dither order {0}, band {1}...", ditherOrder, b));
-                    int offset = b * RESOLUTION;
-                    for (int r = 0; r < RESOLUTION; r++)
-                        for (int g = 0; g < RESOLUTION; g++)
-                        {
-                            int u = r + offset;
-                            int v = g;
-                            int index = u + v * RESOLUTION * RESOLUTION + ditherOrder * RESOLUTION * RESOLUTION * RESOLUTION;
-                            var originalColor = new Color((float)r / RESOLUTION, (float)g / RESOLUTION, (float)b / RESOLUTION, 1.0f);
+                int offset = b * IndexedColorPalette.ColorResolution;
+                for (int r = 0; r < IndexedColorPalette.ColorResolution; r++)
+                    for (int g = 0; g < IndexedColorPalette.ColorResolution; g++)
+                    {
+                        int u = r + offset;
+                        int v = g;
+                        int baseIndex = u + v * IndexedColorPalette.ColorResolution * IndexedColorPalette.ColorResolution;
 
-                            // Get palette color. 
-                            gPixels[index] = palette.Match(originalColor, Method, Weights, pattern, ditherOrder);
-                        }
-                }
+                        // input color we want to find a palette match for.
+                        var originalColor = new Color(
+                            (float)r / IndexedColorPalette.ColorResolution,
+                            (float)g / IndexedColorPalette.ColorResolution,
+                            (float)b / IndexedColorPalette.ColorResolution,
+                            1.0f
+                        );
+
+                        palette.MatchAndFillPalette(
+                            originalColor,
+                            Method,
+                            Weights,
+                            pattern,
+                            gPixels,
+                            baseIndex
+                        );
+                    }
             }
             generated.SetPixels(gPixels);
 
@@ -139,11 +152,22 @@ namespace ProPixelizer.Tools
 
         private IndexedColorPalette palette;
 
-        /// <summary>
-        /// Represents an indexed color palette
-        /// </summary>
         public class IndexedColorPalette
         {
+            public const int ColorResolution = 16;
+            public static readonly int NumberOfDitherElements = 16;
+            public static readonly int ColorValuesPerDitherElement = ColorResolution * ColorResolution * ColorResolution;
+            public static int GeneratedTextureWidth() => ColorResolution * ColorResolution;
+            public static int GeneratedTextureHeight() => ColorResolution * NumberOfDitherElements;
+
+            private enum OutputFormat
+            {
+                Nearest,
+                NearestTwo
+            }
+
+            private static readonly Comparer<float> DistanceComparer = Comparer<float>.Default;
+
             public IndexedColorPalette(Texture2D paletteTexture)
             {
                 if (paletteTexture == null)
@@ -160,38 +184,89 @@ namespace ProPixelizer.Tools
             public int UniqueColorCount => _Colors.Count;
 
             /// <summary>
-            /// Gets the color in the palette that most closely resembles the input color.
+            /// Fills the palette with a match for the given input color, taking into account the dither pattern and index.
             /// </summary>
-            public Color GetMostSimilar(Color input, ColorMethod method, Vector3 weights)
+            internal void MatchAndFillPalette(
+                Color input,
+                ColorMethod method,
+                Vector3 weights,
+                DitherPattern ditherPattern,
+                Color[] palette,
+                int baseIndex
+                )
             {
-                //Find color in palette that is nearest
-                return _Colors.Distinct().OrderBy(c => Dissimilarity(input, c, method, weights)).First();
+                if (ditherPattern == null)
+                {
+                    GetSimilar(input, method, weights, OutputFormat.Nearest, out Color closest, out _);
+                    for (int ditherOrder = 0; ditherOrder < NumberOfDitherElements; ditherOrder++)
+                        palette[baseIndex + ditherOrder * ColorValuesPerDitherElement] = closest;
+                    return;
+                }
+
+                PrepareDitherMatch(input, method, weights, out Color cA, out Color cB, out float fraction);
+                for (int ditherOrder = 0; ditherOrder < NumberOfDitherElements; ditherOrder++)
+                    palette[baseIndex + ditherOrder * ColorValuesPerDitherElement] = SelectABByOrderedDither(ditherPattern, cA, cB, ditherOrder, fraction);
             }
 
-            /// <summary>
-            /// Gets the color in the palette that second-most closely resembles the input color.
-            /// </summary>
-            public Color GetSecondMostSimilar(Color input, ColorMethod method, Vector3 weights)
+            private void GetSimilar(
+                Color input,
+                ColorMethod method,
+                Vector3 weights,
+                OutputFormat outputFormat,
+                out Color closest,
+                out Color secondClosest)
             {
-                return _Colors.Distinct().OrderBy(c => Dissimilarity(input, c, method, weights)).Skip(1).First();
+                bool findNearestTwo = outputFormat == OutputFormat.NearestTwo;
+                int requiredColorCount = findNearestTwo ? 2 : 1;
+                if (_Colors.Count < requiredColorCount)
+                    throw new InvalidOperationException("Sequence contains no elements");
+
+                closest = _Colors[0];
+                float closestDistance = Dissimilarity(input, closest, method, weights);
+                secondClosest = default;
+                float secondClosestDistance = default;
+
+                for (int i = 1; i < _Colors.Count; i++)
+                {
+                    Color candidate = _Colors[i];
+                    float candidateDistance = Dissimilarity(input, candidate, method, weights);
+                    if (DistanceComparer.Compare(candidateDistance, closestDistance) < 0)
+                    {
+                        if (findNearestTwo)
+                        {
+                            secondClosest = closest;
+                            secondClosestDistance = closestDistance;
+                        }
+                        closest = candidate;
+                        closestDistance = candidateDistance;
+                    }
+                    else if (findNearestTwo &&
+                        (i == 1 || DistanceComparer.Compare(candidateDistance, secondClosestDistance) < 0))
+                    {
+                        secondClosest = candidate;
+                        secondClosestDistance = candidateDistance;
+                    }
+                }
             }
 
-            public Color Match(Color input, ColorMethod method, Vector3 weights, DitherPattern ditherPattern, int ditherOrder)
+            private void PrepareDitherMatch(
+                Color input,
+                ColorMethod method,
+                Vector3 weights,
+                out Color cA,
+                out Color cB,
+                out float bestFraction)
             {
-                var closest = GetMostSimilar(input, method, weights);
-                var secondClosest = GetSecondMostSimilar(input, method, weights);
+                GetSimilar(input, method, weights, OutputFormat.NearestTwo, out Color closest, out Color secondClosest);
 
                 // Given two colors, find a way to consistently label them 'A' and 'B'.
                 var closestAsA = (closest.r + closest.g + closest.b) < (secondClosest.r + secondClosest.g + secondClosest.b);
-                var cA = closestAsA ? closest : secondClosest;
-                var cB = closestAsA ? secondClosest : closest;
-
-                if (ditherPattern == null)
-                    return closest;
+                cA = closestAsA ? closest : secondClosest;
+                cB = closestAsA ? secondClosest : closest;
 
                 // Find which dither fraction works best.
                 float bestScore = float.PositiveInfinity;
-                float bestFraction = 0.0f;
+                bestFraction = 0.0f;
                 for (int i = 0; i < 16; i++)
                 {
                     float fraction = i / 15.0f;
@@ -203,12 +278,9 @@ namespace ProPixelizer.Tools
                         bestScore = score;
                     }
                 }
-
-                
-                return Dithered(ditherPattern, cA, cB, ditherOrder, bestFraction);
             }
 
-            public Color Dithered(DitherPattern pattern, Color A, Color B, int order, float fraction)
+            public Color SelectABByOrderedDither(DitherPattern pattern, Color A, Color B, int order, float fraction)
             {
                 return pattern.PickColor(fraction, order) ? A : B;
             }

@@ -12,17 +12,66 @@ namespace ProPixelizer.Tools.Migration
     /// </summary>
     public abstract class ProPixelizerMaterialUpdater
     {
+        private const string UndoName = "Update ProPixelizer Materials";
+
         public virtual bool CheckForUpdate(SerializedObject so)
         {
+            foreach (var target in so.targetObjects)
+            {
+                if (target == null)
+                    continue;
+
+                var targetObject = new SerializedObject(target);
+                if (CheckForUpdateSingle(targetObject))
+                    return true;
+            }
+            return false;
+        }
+
+        protected virtual bool CheckForUpdateSingle(SerializedObject so)
+        {
             var renamedProps = GetMigratedProperties();
-            bool needsUpdate = false;
             foreach (var prop in renamedProps)
                 if (prop.CheckForUpdate(so))
                     return true;
-            return needsUpdate;
+            return false;
         }
 
         public virtual void DoUpdate(SerializedObject so)
+        {
+            DoUpdate(so, false);
+        }
+
+        public virtual void DoUpdate(SerializedObject so, bool recordUndo)
+        {
+            so.ApplyModifiedPropertiesWithoutUndo(); // flush any pending changes first
+
+            var targetsToUpdate = new List<SerializedObject>();
+            foreach (var target in so.targetObjects)
+            {
+                if (target == null)
+                    continue;
+
+                var targetObject = new SerializedObject(target);
+                if (CheckForUpdateSingle(targetObject))
+                    targetsToUpdate.Add(targetObject);
+            }
+
+            if (recordUndo && targetsToUpdate.Count > 0)
+            {
+                var undoTargets = new UnityEngine.Object[targetsToUpdate.Count];
+                for (int i = 0; i < targetsToUpdate.Count; i++)
+                    undoTargets[i] = targetsToUpdate[i].targetObject;
+                Undo.RegisterCompleteObjectUndo(undoTargets, UndoName);
+            }
+
+            foreach (var targetObject in targetsToUpdate)
+                DoUpdateSingle(targetObject);
+
+            so.Update();
+        }
+
+        protected virtual void DoUpdateSingle(SerializedObject so)
         {
             var renamedProps = GetMigratedProperties();
             foreach (var prop in renamedProps)
@@ -37,13 +86,10 @@ namespace ProPixelizer.Tools.Migration
         void DoUpdate(SerializedObject so);
     }
 
-    public abstract class RenamedProperty : IMigratedProperty
+    public abstract class SavedMaterialMigratedProperty
     {
-        public string OldName;
-        public string NewName;
         public abstract string GetArrayName();
-
-        public RenamedProperty() { }
+        public SerializedProperty SerializedProperties(SerializedObject so) => so.FindProperty("m_SavedProperties").FindPropertyRelative(GetArrayName());
 
         /// <summary>
         /// Get the index of the old property name in the property array.
@@ -67,6 +113,15 @@ namespace ProPixelizer.Tools.Migration
             }
             return -1;
         }
+    }
+
+    public abstract class RenamedProperty : SavedMaterialMigratedProperty, IMigratedProperty
+    {
+        public string OldName;
+        public string NewName;
+        
+
+        public RenamedProperty() { }
 
         public bool CheckForUpdate(SerializedObject so)
         {
@@ -77,7 +132,7 @@ namespace ProPixelizer.Tools.Migration
         {
             if (!CheckForUpdate(so))
                 return;
-            var props = so.FindProperty("m_SavedProperties").FindPropertyRelative(GetArrayName());
+            var props = SerializedProperties(so);
 
             // Remove the new property if it exists
             int newIndex = GetPropertyIndex(so, NewName);
@@ -186,10 +241,9 @@ namespace ProPixelizer.Tools.Migration
             var props = so.FindProperty(SavedProperties).FindPropertyRelative(FloatProperties);
             var prop = props.GetArrayElementAtIndex(index).FindPropertyRelative("second");
             var enabled = IsKeywordEnabled(so);
-            //Debug.Log("prop.stringValue=" + prop.type);
             if (enabled && prop.floatValue < 0.5f)
                 return true;
-            if (!enabled && prop.floatValue > 1.0f)
+            if (!enabled && prop.floatValue > 0.5f)
                 return true;
 
             return false;

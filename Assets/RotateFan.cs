@@ -1,7 +1,7 @@
 using Sirenix.Serialization;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor;
+
 using UnityEngine;
 
 public class RotateFan : Interaction
@@ -17,18 +17,29 @@ public class RotateFan : Interaction
     {
         rotationAmount = (360 / numberOfOrientations);
     }
-    void Start()
+    bool _bouncing = false;
+    string SaveKey => gameObject.scene.name + "/" + name;
+    void ApplyRotation()
     {
         transform.rotation = Quaternion.identity;
         transform.Rotate((orientationIndex * new Vector3(0, rotationAmount, 0)) + new Vector3(0, offset,0));
     }
+    protected override void Start()
+    {
+        ApplyRotation();
+        // Runs LoadData and sets up the click sound.
+        base.Start();
+    }
     public override void DoAction()
     {
+        // Released early by a book landing; the bounce in flight will finish the action itself.
+        if (_bouncing) return;
         PutInProgress();
         StartCoroutine(Bounce());
     }
     IEnumerator Bounce()
     {
+        _bouncing = true;
         Vector3 initialPosition = transform.position;
         float impulseVelocity = 2f;
         float g = Physics.gravity.y;
@@ -48,6 +59,8 @@ public class RotateFan : Interaction
         if (++orientationIndex >= numberOfOrientations) {
             orientationIndex = 0;
         }
+        _bouncing = false;
+        if (StoryDatastore.Instance != null) SaveData(StoryDatastore.Instance);
 
         if (orientationIndex == orientationToDoFanAction)
         {
@@ -77,11 +90,16 @@ public class RotateFan : Interaction
 
     public override void LoadData(StoryDatastore data)
     {
-        // add save load
+        if (data != null && data.FanOrientations.TryGetValue(SaveKey, out int saved))
+        {
+            orientationIndex = saved;
+            fanAligned = orientationIndex == orientationToDoFanAction;
+            ApplyRotation();
+        }
     }
 
     public override void SaveData(StoryDatastore data)
     {
-        
+        data.FanOrientations[SaveKey] = orientationIndex;
     }
 }

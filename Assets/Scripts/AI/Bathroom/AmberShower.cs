@@ -13,9 +13,14 @@ public class AmberShower : Node
     public AmberUseShower _shower;
     public override NodeState Evaluate()
     {
+        // The preceding "Start Shower" node starts the shower. If this node is ever used without
+        // it, start it here, but never a second time (that re-ran the whole shower start-up).
         if (!startedShowering) {
             startedShowering = true;
-            _shower.StartAction();
+            if (_shower._showerState == AmberUseShower.ShowerState.NOT_USING && !StoryDatastore.Instance.DoneShowering.Value)
+            {
+                _shower.StartAction();
+            }
         }
         if (finishedShowering) {
             state = NodeState.SUCCESS;

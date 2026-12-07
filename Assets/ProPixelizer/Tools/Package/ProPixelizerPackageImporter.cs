@@ -23,7 +23,7 @@ namespace ProPixelizer
     {
         public override void OnImportAsset(AssetImportContext ctx)
         {
-            ProPixelizerVerification.ReimportShaders();
+            //ProPixelizerVerification.ReimportShaders();
             Debug.Log(string.Format("Added ProPixelizer to project."));
         }
     }

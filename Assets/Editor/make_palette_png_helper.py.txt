@@ -1,0 +1,24 @@
+import zlib,struct
+def read_png(path):
+    d=open(path,'rb').read(); pos=8; idat=b''; 
+    while pos<len(d):
+        n,t=struct.unpack('>I4s',d[pos:pos+8]); body=d[pos+8:pos+8+n]; pos+=12+n
+        if t==b'IHDR': w,h,bd,ct=struct.unpack('>IIBB',body[:10])
+        elif t==b'IDAT': idat+=body
+    ch={2:3,6:4,0:1,4:2,3:1}[ct]; raw=zlib.decompress(idat); stride=w*ch; out=[]; prev=bytearray(stride); p=0
+    for y in range(h):
+        f=raw[p]; line=bytearray(raw[p+1:p+1+stride]); p+=1+stride
+        for i in range(stride):
+            a=line[i-ch] if i>=ch else 0; b=prev[i]; c=prev[i-ch] if i>=ch else 0
+            if f==1: line[i]=(line[i]+a)&255
+            elif f==2: line[i]=(line[i]+b)&255
+            elif f==3: line[i]=(line[i]+((a+b)>>1))&255
+            elif f==4:
+                pa=abs(b-c); pb=abs(a-c); pc=abs(a+b-2*c)
+                pr=a if pa<=pb and pa<=pc else (b if pb<=pc else c); line[i]=(line[i]+pr)&255
+        out.append(bytes(line)); prev=line
+    return w,h,ch,ct,out
+def write_png(path,w,h,rows):  # rows: list of bytes RGB
+    def chunk(t,b): return struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b)&0xffffffff)
+    raw=b''.join(b'\x00'+r for r in rows)
+    open(path,'wb').write(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b''))

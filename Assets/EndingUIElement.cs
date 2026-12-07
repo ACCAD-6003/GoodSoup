@@ -16,6 +16,9 @@ public class EndingUIElement : MonoBehaviour
             unlocked.SetActive(true);
         }
         // change this to actually give a score
-        scoreNumber.text = $"{Globals.UnlockedEndings[correspondingEnding]}/5 stars";
+        if (Globals.UnlockedEndings.TryGetValue(correspondingEnding, out int stars))
+        {
+            scoreNumber.text = $"{stars}/5 stars";
+        }
     }
 }

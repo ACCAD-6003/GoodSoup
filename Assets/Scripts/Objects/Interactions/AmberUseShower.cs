@@ -57,17 +57,27 @@ namespace Assets.Scripts.Objects.Interactions
                     }
                     else {
                         StoryDatastore.Instance.HotShowerDuration.Value += Time.deltaTime;
+                        // Safety net: if the player never turns the water off, Amber eventually
+                        // finishes on her own instead of showering forever (which stalled the day).
+                        if (StoryDatastore.Instance.HotShowerDuration.Value >= Globals.MAX_SECONDS_AMBER_SHOWERS_IN_WARM_WATER)
+                        {
+                            FinishShower();
+                        }
                     }
                     break;
             }
-            if (StoryDatastore.Instance.PlayerTurnedShowerOff.Value) {
-                _showerState = ShowerState.NOT_USING;
-                UIManager.Instance.ClearBubble();
-                _showered.Value = true;
-                StoryDatastore.Instance.DoneShowering.Value = true;
-                _tempHierarchy.SetActive(false);
-                _showering = false;
+            if (_showering && StoryDatastore.Instance.PlayerTurnedShowerOff.Value) {
+                FinishShower();
             }
+        }
+        private void FinishShower()
+        {
+            _showerState = ShowerState.NOT_USING;
+            UIManager.Instance.ClearBubble();
+            _showered.Value = true;
+            StoryDatastore.Instance.DoneShowering.Value = true;
+            _tempHierarchy.SetActive(false);
+            _showering = false;
         }
         public void TurnOffShower() {
             _particleSystem.SetActive(false);        

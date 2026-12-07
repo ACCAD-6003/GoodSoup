@@ -44,8 +44,12 @@ public class MainSceneLoading : SerializedMonoBehaviour
         SceneManager.LoadScene(rooms[DefaultStartingScene], LoadSceneMode.Additive);
         CurrAdditiveScene = DefaultStartingScene;
     }
+    private bool _switchingRooms = false;
     public void SwitchAmberRooms(AmberRoom room)
     {
+        // A second request while a room change is mid-fade would unload the same scene twice.
+        if (_switchingRooms) return;
+        _switchingRooms = true;
         foreach(Interaction interaction in FindObjectsOfType<Interaction>()) {
             interaction.SaveData(StoryDatastore.Instance);
         }
@@ -95,8 +99,15 @@ public class MainSceneLoading : SerializedMonoBehaviour
 
 		var unloadOperation = SceneManager.UnloadSceneAsync(rooms[CurrAdditiveScene]);
         CurrAdditiveScene = room;
+        if (unloadOperation == null)
+        {
+            SceneManager.LoadScene(rooms[room], LoadSceneMode.Additive);
+            _switchingRooms = false;
+            yield break;
+        }
         unloadOperation.completed += (AsyncOperation operation) => {
             SceneManager.LoadScene(rooms[room], LoadSceneMode.Additive);
+            _switchingRooms = false;
         };
     }
 }

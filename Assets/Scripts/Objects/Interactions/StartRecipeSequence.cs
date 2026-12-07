@@ -27,6 +27,14 @@ public class StartRecipeSequence : Interaction
             _moved = new StoryData<bool>(false);
             data.MoveObjects.Add(interactionId, _moved);
         }
+        // Coming back into the kitchen after the puzzle was already solved: keep it solved.
+        if (data.GoodSoupPuzzleSolved.Value)
+        {
+            _recipeGone = true;
+            if (recipeInDoor) recipeInDoor.SetActive(false);
+            if (floatingRecipe) floatingRecipe.SetActive(false);
+            if (recipeOnTable) recipeOnTable.SetActive(true);
+        }
         RefreshObjects();
     }
 
@@ -181,12 +189,12 @@ public class StartRecipeSequence : Interaction
     public override void DoAction()
     {
         _moved.Value = !_moved.Value;
-		src.PlayOneShot(whoosh);
 		StoryDatastore.Instance.MoveObjects[interactionId].Value = _moved.Value;
         RefreshObjects();
-
         if (!_recipeGone)
         {
+            // Only whoosh when the recipe actually flies out.
+            src.PlayOneShot(whoosh);
             foreach (var fan in rotateFans)
             {
                 fan.PutInProgress();

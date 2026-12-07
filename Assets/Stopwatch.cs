@@ -9,6 +9,12 @@ public class Stopwatch : MonoBehaviour
 	[SerializeField] private List<Sprite> _stopwatchSprites;
 	[SerializeField] private Sprite _stopwatchNotUnlocked;
 	[SerializeField] private Image _stopwatchImage;
+	/// <summary>The speed the game should run at when nothing is freezing it.</summary>
+	public static float CurrentSpeed(float fallback)
+	{
+		if (StoryDatastore.Instance == null || FindObjectOfType<Stopwatch>() == null) return fallback;
+		return TimeIntervals[StoryDatastore.Instance.GameTimeSpeedIndex];
+	}
 	public void ChangeSpeed()
 	{
 		if (!Globals.StopwatchUnlocked) return;
@@ -21,11 +27,17 @@ public class Stopwatch : MonoBehaviour
 		SceneManager.sceneLoaded += OnSceneLoaded;
 	}
 
+	private void OnDestroy()
+	{
+		SceneManager.sceneLoaded -= OnSceneLoaded;
+	}
+
 	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
 		RefreshStopwatch();
 	}
 	public void RefreshStopwatch() {
+		if (StoryDatastore.Instance == null) return;
 		var timeScale = TimeIntervals[StoryDatastore.Instance.GameTimeSpeedIndex];
 
 		if (Globals.StopwatchUnlocked)
@@ -36,6 +48,7 @@ public class Stopwatch : MonoBehaviour
 		{ 
 			_stopwatchImage.sprite = _stopwatchNotUnlocked;
 		}
-		Time.timeScale = timeScale;
+		// A pop-up, the laptop or the pause menu has frozen time; they restore the speed when they close.
+		if (!PauseScreen.Paused && Time.timeScale != 0f) Time.timeScale = timeScale;
 	}
 }

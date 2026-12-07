@@ -8,6 +8,8 @@ public class MoveObject : Interaction
     [SerializeField] GameObject beforeMoved, afterMoved;
     [SerializeField] SpecialObject specialObject = SpecialObject.NONE;
     public StoryData<bool> _moved;
+    // The moved / unmoved versions are often separate objects, so the state isn't visible on this one.
+    public override string HiddenState => _moved != null && _moved.Value ? "moved" : "unmoved";
     public AudioSource _optionalSrc;
     public AudioClip _optionalSoundForBeforeMovedToAfter;
     public bool putBackAfterTime = false;
@@ -30,8 +32,8 @@ public class MoveObject : Interaction
         data.MoveObjects[interactionId] = _moved;
     }
     void RefreshObjects() {
-        beforeMoved.SetActive(!_moved.Value);
-        afterMoved.SetActive(_moved.Value);
+        if (beforeMoved) beforeMoved.SetActive(!_moved.Value);
+        if (afterMoved) afterMoved.SetActive(_moved.Value);
     }
     public override void DoAction()
     {

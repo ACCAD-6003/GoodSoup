@@ -25,6 +25,8 @@ public class StarDisplayer : MonoBehaviour
 
         for (int i = 0; i < numberOfStars; i++)
         {
+            // Each star rings a little higher than the last.
+            audioSource.pitch = 1f + 0.06f * i;
             audioSource.PlayOneShot(starSound);
             yield return StartCoroutine(EnlargeAndShrinkStar(Stars[i]));
         }

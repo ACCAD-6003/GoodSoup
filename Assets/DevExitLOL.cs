@@ -7,6 +7,15 @@ public class DevExitLOL : MonoBehaviour
 	private string inputBuffer = "";
 	private bool codeEntered = false;
 
+	void Awake()
+	{
+		// Dev shortcut (it can also hand out Steam achievements): keep it out of release builds.
+		if (!Application.isEditor && !Debug.isDebugBuild)
+		{
+			Destroy(this);
+		}
+	}
+
 	void Update()
 	{
 		if (!codeEntered)

@@ -28,6 +28,9 @@ public class GridCharacter : MonoBehaviour
     void Awake() {
         SceneManager.sceneLoaded += ReassignGrid;
     }
+    void OnDestroy() {
+        SceneManager.sceneLoaded -= ReassignGrid;
+    }
 
     private void ReassignGrid(Scene arg0, LoadSceneMode arg1)
     {

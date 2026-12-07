@@ -22,6 +22,13 @@ namespace Assets.Scripts.Objects.Interactions
 
         public override void DoAction()
         {
+            var email = StoryDatastore.Instance.EmailState.Value;
+            if (email == StoryDatastore.Instance.EmailStateAmberReactedTo)
+            {
+                EndAction();
+                return;
+            }
+            StoryDatastore.Instance.EmailStateAmberReactedTo = email;
             switch (StoryDatastore.Instance.EmailState.Value) {
                 case ComputerHUD.EmailState.MEAN_EMAIL:
                 case ComputerHUD.EmailState.NICE_EMAIL:

@@ -67,6 +67,7 @@ public class EndingBookPage : MonoBehaviour
     }
     public void EndingHintChecked() {
         Globals.EndingHintChecked.Add(correspondingEnding);
+        Globals.SaveGame();
     }
 
     // Update is called once per frame

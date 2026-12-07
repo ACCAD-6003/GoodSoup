@@ -28,6 +28,8 @@ public class PullObjectWithPhysics : Interaction
     }
     public void Blow()
     {
+        // Only books still resting on the shelf; ones already on the floor would be pushed forever.
+        if (_blown || _inPhysicsMode) return;
         _blowing = true;
         _blown = true;
     }
@@ -91,6 +93,7 @@ public class PullObjectWithPhysics : Interaction
             return;
         }
         _collided = true;
+        _blowing = false;
         FindObjectOfType<CameraShake>().ShakeCamera();
         StoryDatastore.Instance.AnyBookDropped.Value = true;
         if (_blown)
@@ -103,8 +106,14 @@ public class PullObjectWithPhysics : Interaction
                 StoryDatastore.Instance.Annoyance.Value += 0.5f;
             }
         }
-        interactionToFinishOnceCollisionHits.EndAction();
-        _playSoundOnImpact.Play();
+        if (interactionToFinishOnceCollisionHits != null)
+        {
+            interactionToFinishOnceCollisionHits.EndAction();
+        }
+        if (_playSoundOnImpact != null)
+        {
+            _playSoundOnImpact.Play();
+        }
         SaveData(StoryDatastore.Instance);
         EndAction();
     }

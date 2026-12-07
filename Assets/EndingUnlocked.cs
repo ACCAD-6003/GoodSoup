@@ -10,8 +10,9 @@ public class EndingUnlocked : MonoBehaviour
     private void Start()
     {
         firstTime = Globals.FirstTitleScreen;
-        if (!Globals.FirstTitleScreen)
+        if (!Globals.FirstTitleScreen && Globals.ShowBookOnTitle)
         {
+            Globals.ShowBookOnTitle = false;
             Destroy(fader);
             title.SetActive(false);
             endings.SetActive(true);

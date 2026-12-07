@@ -5,10 +5,18 @@ using UnityEngine;
 public class ChangeRadiatorTemp : Interaction
 {
     [SerializeField] Material radiatorMaterial, towelMaterial;
+    // The pixel-art shader calls its colour "_BaseColor", so Material.color (which looks for "_Color") does nothing on it.
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    static readonly int ColorId = Shader.PropertyToID("_Color");
+    static int TintId(Material mat) => mat.HasProperty(BaseColorId) ? BaseColorId : ColorId;
+    static Color GetTint(Material mat) => mat.GetColor(TintId(mat));
+    static void SetTint(Material mat, Color color) => mat.SetColor(TintId(mat), color);
     void Awake()
     {
-        radiatorMaterial.color = new Color(0.76f, 0.76f, 0.76f);
-        towelMaterial.color = new Color(0.9764705882352941f, 0.7843137254901961f, 0.8352941176470589f);
+        // Match the saved state instead of always starting cold.
+        bool hot = StoryDatastore.Instance != null && StoryDatastore.Instance.RadiatorHot.Value;
+        SetTint(radiatorMaterial, hot ? new Color(0.7764705882352941f, 0.44313725490196076f, 0.44313725490196076f) : new Color(0.76f, 0.76f, 0.76f));
+        SetTint(towelMaterial, hot ? new Color(0.9176470588235294f, 0.4980392156862745f, 0.6078431372549019f) : new Color(0.9764705882352941f, 0.7843137254901961f, 0.8352941176470589f));
     }
     public override void DoAction()
     {
@@ -23,15 +31,15 @@ public class ChangeRadiatorTemp : Interaction
         StoryDatastore.Instance.RadiatorHot.Value = !StoryDatastore.Instance.RadiatorHot.Value;
     }
     IEnumerator HeatUp() {
-        yield return ChangeColor(radiatorMaterial.color, new Color(0.7764705882352941f, 0.44313725490196076f, 0.44313725490196076f), radiatorMaterial);
-        yield return ChangeColor(towelMaterial.color, new Color(0.9176470588235294f, 0.4980392156862745f, 0.6078431372549019f), towelMaterial);
+        yield return ChangeColor(GetTint(radiatorMaterial), new Color(0.7764705882352941f, 0.44313725490196076f, 0.44313725490196076f), radiatorMaterial);
+        yield return ChangeColor(GetTint(towelMaterial), new Color(0.9176470588235294f, 0.4980392156862745f, 0.6078431372549019f), towelMaterial);
         StoryDatastore.Instance.TowelHot.Value = true;
         EndAction();
     }
     IEnumerator CoolDown()
     {
-        yield return ChangeColor(radiatorMaterial.color, new Color(0.76f, 0.76f, 0.76f), radiatorMaterial);
-        yield return ChangeColor(towelMaterial.color, new Color(0.9764705882352941f, 0.7843137254901961f, 0.8352941176470589f), towelMaterial);
+        yield return ChangeColor(GetTint(radiatorMaterial), new Color(0.76f, 0.76f, 0.76f), radiatorMaterial);
+        yield return ChangeColor(GetTint(towelMaterial), new Color(0.9764705882352941f, 0.7843137254901961f, 0.8352941176470589f), towelMaterial);
         StoryDatastore.Instance.TowelHot.Value = false;
         EndAction();
     }
@@ -44,7 +52,7 @@ public class ChangeRadiatorTemp : Interaction
         while (elapsedTime < duration)
         {
             elapsedTime += Time.deltaTime;
-            mat.color = Color.Lerp(from, to, elapsedTime / duration);
+            SetTint(mat, Color.Lerp(from, to, elapsedTime / duration));
             yield return null;
         }
     }

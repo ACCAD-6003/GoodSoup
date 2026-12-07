@@ -28,6 +28,7 @@ public class Cutscene : MonoBehaviour
         if (willTransitionToStopwatchIfUnlocked && Globals.UnlockedEndings.Count >= 3 && !Globals.StopwatchUnlocked)
         {
             Globals.StopwatchUnlocked = true;
+            Globals.SaveGame();
             SceneManager.LoadScene("StopwatchUnlocked");
         }
         else 

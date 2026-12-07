@@ -16,11 +16,16 @@ public class StoryDatastore : MonoBehaviour
 
     private void Awake()
     {
+        // A freshly loaded datastore always replaces the one left over from the previous run.
+        // (Previously the new one destroyed itself and then still became Instance, leaving
+        // Instance pointing at a destroyed object on every other trip through the title screen.)
         if (instance != null && instance != this)
         {
-            Destroy(gameObject);
+            Destroy(instance.gameObject);
         }
         instance = this;
+        // Per-run static state that would otherwise leak into the next playthrough.
+        ObserveFridgeMagnets.noticedLetters = false;
         DontDestroyOnLoad(gameObject);
         CreateStoryDataContainer();
 
@@ -91,6 +96,12 @@ public class StoryDatastore : MonoBehaviour
     public Dictionary<int, StoryData<bool>> MoveObjects = new Dictionary<int, StoryData<bool>>();
     [SerializeField]
     public int GameTimeSpeedIndex = 0;
+    // Which email state Amber has already reacted to, so re-checking her laptop doesn't re-apply the stats.
+    public ComputerHUD.EmailState EmailStateAmberReactedTo = ComputerHUD.EmailState.NOTHING_CHANGED;
+    // How much paranoia this run has already come from Amber catching things moving (see ObjectInteraction).
+    public float CloseCallParanoiaGiven = 0f;
+    // Fan orientations per room, so a rotated fan doesn't snap back when the room reloads.
+    public System.Collections.Generic.Dictionary<string, int> FanOrientations = new System.Collections.Generic.Dictionary<string, int>();
 
     // Story data
     [SerializeField]

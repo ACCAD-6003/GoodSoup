@@ -12,11 +12,15 @@ public class GoodSoupBobbing : MonoBehaviour
     public AudioSource src;
     public AudioClip whoosh;
     [SerializeField] Material _amberFaceMaterial;
+    /// <summary>True while the logo is still flying in; the letters can't be clicked until it has landed.</summary>
+    public bool IntroRunning => _introRunning;
     private void OnEnable()
     {
-        Screen.SetResolution(1920, 1080, FullScreenMode.ExclusiveFullScreen, 60);
+        // Clickable letters (and Amber falling off her O) need no scene setup.
+        if (GetComponent<LogoLetters>() == null) gameObject.AddComponent<LogoLetters>();
+        
 		Texture2D text = Resources.Load<Texture2D>("Textures/FacialExpressions/" + AmberVisual.faceToTexture[StoryDatastore.Instance.FaceOption.Value]);
-        _amberFaceMaterial.SetTexture("_Albedo", text);
+        _amberFaceMaterial.SetTexture("_BaseMap", text);
 
         if (initialPosition == Vector3.zero) {
             initialPosition = transform.localPosition;
@@ -33,6 +37,7 @@ public class GoodSoupBobbing : MonoBehaviour
                 buttonSize = button.transform.localScale;
                 button.transform.localScale = Vector3.zero;
             }
+            _introRunning = true;
             StartCoroutine(TitleScreenAnimation());
         }
         else
@@ -73,6 +78,21 @@ public class GoodSoupBobbing : MonoBehaviour
             StartCoroutine(EndingSetup.EnlargeAndShrinkTransform(button.transform, buttonSize.x * 1.1f, 0.5f, buttonSize.x, 0.25f));
             src.PlayOneShot(whoosh);
             yield return new WaitForSeconds(0.5f);
+        }
+        _introRunning = false;
+    }
+    private bool _introRunning = false;
+    private void OnDisable()
+    {
+        // Leaving the title mid-intro (e.g. clicking ENDINGS early) killed the coroutine and
+        // left the remaining buttons at scale zero for good. Snap everything to its final state.
+        if (!_introRunning) return;
+        _introRunning = false;
+        transform.localScale = titleSize;
+        transform.localPosition = initialPosition;
+        foreach (var button in buttons)
+        {
+            button.transform.localScale = buttonSize;
         }
     }
 

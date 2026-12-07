@@ -5,7 +5,7 @@ using System.Linq;
 
 using System.Text;
 using System.Threading.Tasks;
-using UnityEditor;
+
 using UnityEngine;
 
 namespace Assets.Scripts.AI.Kitchen
@@ -21,26 +21,42 @@ namespace Assets.Scripts.AI.Kitchen
             { MoveDir.RIGHT, new Vector3(1, 0, 0) }
         };
         public grid_manager _grid;
-        bool _targetSet = false, _destReached = false;
+        bool _subscribed = false, _destReached = false;
         public tile _tile;
         public MoveDir _dirAtEnd;
         private void ReachedDest() {
+            // PathfindingCompleted fires for every finished walk; ignore ones that didn't end on our tile.
+            if (_destReached || _grid.char_s.tile_s != _tile) return;
+            _grid.char_s.PathfindingCompleted -= ReachedDest;
             _destReached = true;
             _grid.char_s.SetArbitraryRot(MoveDirections[_dirAtEnd]);
         }
         public override NodeState Evaluate()
         {
-            if (!_targetSet) {
-                _targetSet = true;
-                _grid.Target(_tile, ReachedDest);
+            if (_destReached) {
+                state = NodeState.SUCCESS;
+                return NodeState.SUCCESS;
+            }
+            if (!_subscribed) {
+                _subscribed = true;
+                _grid.char_s.PathfindingCompleted += ReachedDest;
+            }
+            if (_grid.dest_tile != _tile) {
+                // First run, or another node sent Amber somewhere else in the meantime.
+                _grid.dest_tile = _tile;
                 _grid.char_s.SetLookRotWhenComplete(MoveDirections[_dirAtEnd]);
             }
+            // Already standing there: no walk happens, so no completion event would ever arrive.
+            if (!_grid.char_s.moving && _grid.char_s.tile_s == _tile) ReachedDest();
             if (_destReached) {
                 state = NodeState.SUCCESS;
                 return NodeState.SUCCESS;
             }
             state = NodeState.RUNNING;
             return NodeState.RUNNING;
+        }
+        private void OnDestroy() {
+            if (_subscribed && _grid != null && _grid.char_s != null) _grid.char_s.PathfindingCompleted -= ReachedDest;
         }
     }
 }

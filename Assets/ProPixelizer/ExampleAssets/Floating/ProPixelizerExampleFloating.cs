@@ -14,12 +14,16 @@ namespace ProPixelizer
         float Angle;
         Quaternion original;
         public bool Rotates = false;
+        public bool RandomStartPhase = true;
 
         // Start is called before the first frame update
         void Start()
         {
-            PhaseOffset = Random.value;
-            Position = transform.position;
+            if (RandomStartPhase)
+                PhaseOffset = Random.value;
+            else
+                PhaseOffset = 0;
+            Position = transform.localPosition;
             Angle = Random.value * 360f;
             original = transform.rotation;
             RotationRate = Rotates ? Random.Range(0, 3) * 15f : 0f;
@@ -31,7 +35,7 @@ namespace ProPixelizer
             float phase = PhaseOffset + Time.time / Period;
             phase = 2.0f * Mathf.PI * (int)(phase * Steps) / Steps;
             float offset = Amplitude * Mathf.Cos(phase);
-            transform.position = offset * Vector3.up + Position;
+            transform.localPosition = offset * Vector3.up + Position;
 
             Angle += RotationRate * Time.deltaTime;
             if (RotationRate != 0f)

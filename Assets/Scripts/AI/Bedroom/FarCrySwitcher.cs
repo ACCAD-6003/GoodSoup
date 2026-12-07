@@ -10,6 +10,7 @@ namespace Assets.Scripts.AI.Bedroom
         {
             if (time > 60 * 2f)
             {
+                if (StoryDatastore.Instance != null) StoryDatastore.Instance.ChosenEnding.Value = Ending.FAR_CRY;
                 SceneManager.LoadScene("Endings");
             }
             time += Time.deltaTime;

@@ -7,6 +7,8 @@ public class GameSave : MonoBehaviour
 	void OnApplicationQuit()
 	{
 		Globals.SaveGame();
-		Steamworks.SteamClient.Shutdown();
+		// Steam may never have connected (not running, or its library failed to load on this platform).
+		try { Steamworks.SteamClient.Shutdown(); }
+		catch { }
 	}
 }

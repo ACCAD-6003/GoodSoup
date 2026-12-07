@@ -45,7 +45,7 @@ public abstract class Interaction : MonoBehaviour
 
 	private Coroutine fadeCoroutine;
 
-	private void Start()
+	protected virtual void Start()
 	{
 		LoadData(StoryDatastore.Instance);
 		if (interactionSound)
@@ -141,6 +141,13 @@ public abstract class Interaction : MonoBehaviour
 	}
 
 	public abstract void DoAction();
+
+	/// <summary>
+	/// Anything about this object's state that can't be seen by looking at the object itself (for example
+	/// which of two separate objects is showing). Used to tell whether the player put a thing back the way
+	/// Amber last saw it.
+	/// </summary>
+	public virtual string HiddenState => "";
 
 	public void EndAction()
 	{

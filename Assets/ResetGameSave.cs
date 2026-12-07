@@ -10,6 +10,7 @@ public class ResetGameSave : MonoBehaviour
         Globals.EndingHintChecked = new();
         Globals.StopwatchUnlocked = false;
 	    Globals.FirstTitleScreen = true;
+        EndingSetup.timesBeaten = 0;
         Globals.SaveGame();
         SceneManager.LoadScene("Title Screen");
     }

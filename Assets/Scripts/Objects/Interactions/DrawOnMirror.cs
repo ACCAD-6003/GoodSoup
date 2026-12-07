@@ -6,7 +6,9 @@ public enum MirrorState { NOT_FOGGED, FOGGED, DRAWN_ON }
 public class DrawOnMirror : Interaction
 {
     [SerializeField] Material fogged, not_fogged, drawn_on;
-    private void Start()
+    // Awake rather than Start: declaring Start here hid Interaction.Start, so the mirror
+    // never got its LoadData call or interaction sound.
+    private void Awake()
     {
         RefreshMirror();
         if (StoryDatastore.Instance.MirrorState.Value != MirrorState.FOGGED)

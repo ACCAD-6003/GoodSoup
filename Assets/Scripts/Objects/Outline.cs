@@ -169,6 +169,11 @@ public class Outline : MonoBehaviour
 			{
 				continue;
 			}
+			// Meshes imported without Read/Write can't be touched (and would log an error per channel).
+			if (meshFilter.sharedMesh == null || !meshFilter.sharedMesh.isReadable)
+			{
+				continue;
+			}
 			// Retrieve or generate smooth normals
 			var index = bakeKeys.IndexOf(meshFilter.sharedMesh);
 			var smoothNormals = (index >= 0) ? bakeValues[index].data : SmoothNormals(meshFilter.sharedMesh);
@@ -186,6 +191,10 @@ public class Outline : MonoBehaviour
 		{
 			// Skip if UV3 has already been reset
 			if (!registeredMeshes.Add(skinnedMeshRenderer.sharedMesh))
+			{
+				continue;
+			}
+			if (skinnedMeshRenderer.sharedMesh == null || !skinnedMeshRenderer.sharedMesh.isReadable)
 			{
 				continue;
 			}

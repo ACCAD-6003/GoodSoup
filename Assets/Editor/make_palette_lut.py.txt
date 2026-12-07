@@ -1,0 +1,67 @@
+import sys,colorsys,math
+sys.path.insert(0,r"C:/Users/rawkd/AppData/Local/Temp/claude/s/168327255130/scratchpad")
+from png import write_png
+out_lut,out_swatch=sys.argv[1],sys.argv[2]
+def lerp_hue(h,target,amt):
+    d=((target-h+180)%360)-180
+    return (h+d*amt)%360
+ramps=[('wood',25,.68),('skin',18,.50),('red',356,.72),('pink',335,.42),('yellow',46,.62),('green',105,.45),
+       ('teal',176,.50),('blue',214,.62),('violet',266,.46),('lavender',252,.20),('grey',35,.07)]
+N=9
+pal=[]
+for name,h,s0 in ramps:
+    for i in range(N):
+        t=i/(N-1)
+        v=0.24+0.69*(t**0.85)
+        s=min(1.0,s0*(1.20-0.80*(t**1.7)))
+        hh=h
+        if t<0.5: hh=lerp_hue(h,268,(0.5-t)*2*0.26)      # shadows lean purple
+        else:     hh=lerp_hue(h,48,(t-0.5)*2*0.12)       # highlights lean warm
+        r,g,b=colorsys.hsv_to_rgb(hh/360,s,v)
+        pal.append((r,g,b))
+pal.append((0.13,0.10,0.19)); pal.append((0.955,0.935,0.885))
+def lin(c): return c/12.92 if c<=0.04045 else ((c+0.055)/1.055)**2.4
+def oklab(rgb):
+    r,g,b=[lin(c) for c in rgb]
+    l=0.4122214708*r+0.5363325363*g+0.0514459929*b
+    m=0.2119034982*r+0.6806995451*g+0.1073969566*b
+    s=0.0883024619*r+0.2817188376*g+0.6299787005*b
+    l,m,s=l**(1/3),m**(1/3),s**(1/3)
+    return (0.2104542553*l+0.7936177850*m-0.0040720468*s,1.9779984951*l-2.4285922050*m+0.4505937099*s,0.0259040371*l+0.7827717662*m-0.8086757660*s)
+plab=[oklab(c) for c in pal]
+bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
+SPREAD=0.05; CW=1.6   # chroma weight: keep hues from jumping ramps
+def nearest(L,a,b):
+    best=0;bd=1e9
+    for i,(pl,pa,pb) in enumerate(plab):
+        d=(L-pl)**2+CW*((a-pa)**2+(b-pb)**2)
+        if d<bd: bd=d;best=i
+    return best
+cache={}
+rows=[bytearray(256*3) for _ in range(256)]
+for bl in range(16):
+  for gl in range(16):
+    for rl in range(16):
+        lab=oklab(((rl+0.5)/16,(gl+0.5)/16,(bl+0.5)/16))
+        for d in range(16):
+            xi,yi=d//4,d%4
+            off=(bayer[xi][yi]/16.0-0.46875)*SPREAD
+            idx=nearest(lab[0]+off,lab[1],lab[2])
+            c=pal[idx]
+            x=bl*16+rl; y=(15-d)*16+(15-gl)
+            rows[y][x*3:x*3+3]=bytes(int(round(max(0,min(1,v))*255)) for v in c)
+write_png(out_lut,256,256,[bytes(r) for r in rows])
+# swatch: ramps as rows, 32px cells
+cell=32; W=N*cell; H=(len(ramps)+1)*cell
+sw=[bytearray(W*3) for _ in range(H)]
+for ri in range(len(ramps)+1):
+    for i in range(N):
+        k=ri*N+i
+        if k>=len(pal): c=(0.2,0.2,0.2)
+        else: c=pal[k]
+        px=bytes(int(round(v*255)) for v in c)
+        for yy in range(cell):
+            for xx in range(cell):
+                sw[ri*cell+yy][(i*cell+xx)*3:(i*cell+xx)*3+3]=px
+write_png(out_swatch,W,H,[bytes(r) for r in sw])
+print(len(pal),'colours')

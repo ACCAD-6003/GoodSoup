@@ -37,13 +37,38 @@ public class ThoughtBubble : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData eventData)
     {
         // Change transparency of all images to hoverTransparency value
-        StartCoroutine(ChangeTransparency(hoverTransparency));
+        FadeTo(hoverTransparency);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         // Change transparency of all images back to their original values
-        StartCoroutine(ChangeTransparency(1f));
+        FadeTo(1f);
+    }
+
+    private Coroutine _fade;
+    private void FadeTo(float alpha)
+    {
+        if (_fade != null)
+        {
+            StopCoroutine(_fade);
+        }
+        _fade = StartCoroutine(ChangeTransparency(alpha));
+    }
+
+    private void OnDisable()
+    {
+        // The bubble gets hidden while the mouse is still over it; without this it would
+        // come back nearly invisible the next time it is shown.
+        _fade = null;
+        if (images == null) return;
+        for (int i = 0; i < images.Length; i++)
+        {
+            if (images[i] == null) continue;
+            Color c = images[i].color;
+            c.a = 1f;
+            images[i].color = c;
+        }
     }
 
     private IEnumerator ChangeTransparency(float targetAlpha)

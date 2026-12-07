@@ -23,16 +23,22 @@ public class PauseScreen : MonoBehaviour
 			if (Paused) {
 				Resume();
 			}
-            else
-            {
-                Pause();
-            }
+			// Escape that just closed (or is about to close) a pop-up should not also open the pause menu.
+			else if (!Assets.Scripts.Objects.Interactions.PopUp.IsAnyOpen
+				&& Assets.Scripts.Objects.Interactions.PopUp.LastClosedFrame != Time.frameCount)
+			{
+				Pause();
+			}
 		}
 	}
 	private void OnDestroy()
 	{
+		// Don't touch the menu objects here: during scene teardown they may already be destroyed,
+		// and an exception would leave Paused stuck on for the next scene.
 		if (Paused) {
-			Resume();
+			Time.timeScale = _timeScale;
+			AudioListener.pause = false;
+			Paused = false;
 		}
 	}
 	private void Pause() {
@@ -40,23 +46,39 @@ public class PauseScreen : MonoBehaviour
 		_timeScale = Time.timeScale;
 		Time.timeScale = 0f;
 		Paused = true;
+		// Freeze game audio too (voice lines, shower, frying...), but keep menu blips and the music going.
+		foreach (var source in GetComponentsInChildren<AudioSource>(true)) source.ignoreListenerPause = true;
+		var music = GameObject.Find("Music");
+		if (music != null && music.TryGetComponent(out AudioSource musicSource)) musicSource.ignoreListenerPause = true;
+		AudioListener.pause = true;
 	}
 	public void Resume() 
 	{ 
-		Time.timeScale = _timeScale;
+		// If the stopwatch was clicked while paused, resume at the speed it now shows.
+		Time.timeScale = _timeScale == 0f ? _timeScale : Stopwatch.CurrentSpeed(_timeScale);
+		AudioListener.pause = false;
 		mainMenu.SetActive(true);
 		confirmReturnMenu.SetActive(false);
 		pauseCanvas.gameObject.SetActive(false);
 		Paused = false;
+		// Persist volume changes right away instead of only on a clean quit.
+		Globals.SaveGame();
 	}
 	public static void ReturnToMenu()
 	{
 		GameObject[] dontDestroyObjects = GameObject.FindGameObjectsWithTag("DontDestroyOnLoad");
-		StoryDatastore.Instance.DestroyStoryData();
+		if (StoryDatastore.Instance != null)
+		{
+			StoryDatastore.Instance.DestroyStoryData();
+		}
 		foreach (GameObject obj in dontDestroyObjects)
 		{
 			Destroy(obj);
 		}
+		Paused = false;
+		Time.timeScale = 1f;
+		AudioListener.pause = false;
+		Globals.SaveGame();
 		SceneManager.LoadScene("Title Screen");
 	}
 	public void UpdateVolume() 

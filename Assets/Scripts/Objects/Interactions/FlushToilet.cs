@@ -30,6 +30,8 @@ namespace Assets.Scripts.Objects.Interactions
 				FindObjectOfType<CameraShake>().ShakeCamera();
                 if (!_flushed) {
 					StoryDatastore.Instance.Annoyance.Value += 1.5f;
+					if (Assets.Scripts.UI.UIManager.Instance != null)
+						Assets.Scripts.UI.UIManager.Instance.DisplaySimpleBubbleForSeconds(Assets.Scripts.UI.UIElements.BubbleIcon.ANNOYANCE, 2f);
 					_flushed = true;
 				}
 			}

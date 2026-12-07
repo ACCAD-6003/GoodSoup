@@ -24,6 +24,7 @@ namespace Assets.Scripts.UI
                 Destroy(gameObject);
                 return;
             }
+            if (bubble != null) _bubbleRestingScale = bubble.transform.localScale;
             ClearBubble();
             Instance = this;
             DontDestroyOnLoad(gameObject);
@@ -31,16 +32,138 @@ namespace Assets.Scripts.UI
 			SceneManager.sceneLoaded += OnSceneLoaded;
 		}
 
+		private void OnDestroy()
+		{
+			// Without this the callback outlives the object and throws on every scene load of the next run,
+			// which also stops the callbacks registered after it from running.
+			if (Instance == this)
+			{
+				SceneManager.sceneLoaded -= OnSceneLoaded;
+				Instance = null;
+			}
+		}
+
 		private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 		{
+			// The Start scene (and its HUD) is already unloaded when an ending scene loads.
+			if (primaryUI == null) return;
 			if (scene.name == "AtSchool")
 			{
 				primaryUI.SetActive(false);
+				// Don't carry a leftover thought bubble to school and back.
+				_clearBubbleOnNextRoom = true;
+				StopAndClearBubble();
 			}
 			else
 			{
 				primaryUI.SetActive(true);
+				if (_clearBubbleOnNextRoom)
+				{
+					_clearBubbleOnNextRoom = false;
+					StopAndClearBubble();
+				}
 			}
+		}
+
+		// ---- Mood feedback ------------------------------------------------------------------------------
+		// Whenever one of Amber's moods goes up, the thought bubble bounces (bigger for a bigger change) and her
+		// voice clip is pitched up a little with it. If nothing put a bubble up for the change, the matching
+		// mood bubble is shown briefly so the player can always see that something they did landed.
+		[Header("Mood feedback")]
+		[SerializeField] bool bounceBubbleOnMoodChange = true;
+		[Tooltip("Show a short mood bubble when a mood goes up and nothing else showed one.")]
+		[SerializeField] bool showBubbleForSilentMoodChanges = true;
+		[SerializeField] float silentMoodBubbleSeconds = 1.5f;
+
+		// Bubble sizes on each held frame, for a full-strength bounce (1 = resting size).
+		private static readonly float[] BounceFrames = { 1.22f, 0.94f, 1.07f };
+		private const float BounceFrameTime = 0.05f;
+		// A change this big (or bigger) gives the full bounce and the full pitch lift.
+		private const float FullStrengthChange = 3f;
+		private const float MaxPitchLift = 0.14f;
+		private const float BubblePitchVariation = 0.04f;
+
+		private Vector3 _bubbleRestingScale = Vector3.one;
+		private Coroutine _bounce;
+		private StoryDatastore _watched;
+		private float _lastParanoia, _lastAnnoyance, _lastHappiness;
+		private float _pitchLiftUntil;
+		private int _bubbleShownFrame = -1;
+
+		private void Update()
+		{
+			var data = StoryDatastore.Instance;
+			if (data == null) { _watched = null; return; }
+			if (data != _watched)
+			{
+				// New run or loaded save: start from its numbers rather than reacting to the jump.
+				_watched = data;
+				_lastParanoia = data.Paranoia.Value;
+				_lastAnnoyance = data.Annoyance.Value;
+				_lastHappiness = data.Happiness.Value;
+				return;
+			}
+			MoodChanged(ref _lastParanoia, data.Paranoia.Value, BubbleIcon.PARANOID);
+			MoodChanged(ref _lastAnnoyance, data.Annoyance.Value, BubbleIcon.ANNOYANCE);
+			MoodChanged(ref _lastHappiness, data.Happiness.Value, BubbleIcon.HAPPY);
+		}
+
+		private void MoodChanged(ref float last, float now, BubbleIcon icon)
+		{
+			float change = now - last;
+			last = now;
+			// Only rises, and nothing as large as a save being loaded.
+			if (!bounceBubbleOnMoodChange || change <= 0.01f || change > 6f) return;
+			if (primaryUI == null || !primaryUI.activeInHierarchy) return;
+			float strength = Mathf.Clamp01(change / FullStrengthChange);
+			if (src != null)
+			{
+				src.pitch = 1f + MaxPitchLift * strength;
+				_pitchLiftUntil = Time.unscaledTime + 0.4f;
+			}
+			StartCoroutine(ReactToMood(icon, Mathf.Lerp(0.45f, 1f, strength)));
+		}
+
+		private IEnumerator ReactToMood(BubbleIcon icon, float strength)
+		{
+			// Give whatever caused the change a moment to put its own bubble up first.
+			yield return new WaitForSecondsRealtime(0.12f);
+			if (bubble == null) yield break;
+			if (!bubble.gameObject.activeSelf)
+			{
+				if (!showBubbleForSilentMoodChanges) yield break;
+				DisplaySimpleBubbleForSeconds(icon, silentMoodBubbleSeconds);
+				if (!bubble.gameObject.activeSelf) yield break;
+			}
+			Bounce(strength);
+		}
+
+		private void Bounce(float strength)
+		{
+			if (bubble == null || !isActiveAndEnabled) return;
+			if (_bounce != null) StopCoroutine(_bounce);
+			_bounce = StartCoroutine(BounceRoutine(strength));
+		}
+
+		private IEnumerator BounceRoutine(float strength)
+		{
+			foreach (float frame in BounceFrames)
+			{
+				bubble.transform.localScale = _bubbleRestingScale * (1f + (frame - 1f) * strength);
+				yield return new WaitForSecondsRealtime(BounceFrameTime);
+			}
+			bubble.transform.localScale = _bubbleRestingScale;
+			_bounce = null;
+		}
+
+		private bool _clearBubbleOnNextRoom = false;
+		private void StopAndClearBubble()
+		{
+			if (bubbleCoroutine != null)
+			{
+				StopCoroutine(bubbleCoroutine);
+			}
+			ClearBubble();
 		}
 
 		public void ClearBubble()
@@ -49,14 +172,28 @@ namespace Assets.Scripts.UI
             {
                 bubbleCoroutine = null;
             }
+            if (_bounce != null) { StopCoroutine(_bounce); _bounce = null; }
+            bubble.transform.localScale = _bubbleRestingScale;
             bubble.mainIcon.sprite = null;
             bubble.secondaryIcon.sprite = null;
             bubble.gameObject.SetActive(false);
         }
         private void DisplayIcon(BubbleIcon icon) {
+            if (icons.Bubbles == null || !icons.Bubbles.TryGetValue(icon, out var iconData))
+            {
+                Debug.LogWarning($"No bubble data for {icon}");
+                bubble.gameObject.SetActive(false);
+                return;
+            }
             bubble.gameObject.SetActive(true);
-            var iconData = icons.Bubbles[icon];
 			bubble.mainIcon.sprite = iconData.icon;
+			_shownIcon = icon;
+			_shownAt = Time.unscaledTime;
+			// Every bubble lands with a small pop; her voice varies a touch unless a mood change just set its pitch.
+			if (_bubbleShownFrame != Time.frameCount) Bounce(0.45f);
+			_bubbleShownFrame = Time.frameCount;
+			if (src != null && Time.unscaledTime >= _pitchLiftUntil)
+				src.pitch = UnityEngine.Random.Range(1f - BubblePitchVariation, 1f + BubblePitchVariation);
             var clips = iconData.audioClips.Count;
             if (clips > 0) 
             {
@@ -72,8 +209,32 @@ namespace Assets.Scripts.UI
 			}
 		}
 
+        // ---- One reaction per scare ----------------------------------------------------------------------
+        // Two things can set Amber off almost at once (she spots the fan and the recipe in the same glance).
+        // The moods still both count, but she only reacts out loud once: asking for the bubble that is already
+        // up, this soon after it appeared, just keeps it up a little longer.
+        private const float RepeatReactionWindow = 2.5f;
+        private BubbleIcon _shownIcon;
+        private float _shownAt = -100f;
+
+        /// <summary>True if this bubble went up moments ago and is still showing.</summary>
+        public bool JustReacted(BubbleIcon icon)
+        {
+            // Only for being spooked. Annoyed and happy moments in quick succession are separate beats
+            // the player needs to hear individually.
+            if (icon != BubbleIcon.PARANOID) return false;
+            return bubble != null && bubble.gameObject.activeSelf && icon == _shownIcon
+                && Time.unscaledTime - _shownAt < RepeatReactionWindow;
+        }
+
         public void DisplaySimpleBubbleTilInterrupted(BubbleIcon icon)
         {
+            if (JustReacted(icon))
+            {
+                // Same bubble, now open-ended: drop the timer that would have closed it.
+                if (bubbleCoroutine != null) { StopCoroutine(bubbleCoroutine); bubbleCoroutine = null; }
+                return;
+            }
             if (bubbleCoroutine != null)
             {
                 StopCoroutine(bubbleCoroutine);
@@ -85,6 +246,17 @@ namespace Assets.Scripts.UI
 
         public void DisplaySimpleBubbleForSeconds(BubbleIcon icon, float seconds)
         {
+            if (JustReacted(icon))
+            {
+                // Already reacting to this: no second voice clip, just hold the bubble for the new duration.
+                // (If it was open-ended, leave it that way.)
+                if (bubbleCoroutine != null)
+                {
+                    StopCoroutine(bubbleCoroutine);
+                    bubbleCoroutine = StartCoroutine(DisplayBubbleForSecondsCoroutine(icon, seconds, false));
+                }
+                return;
+            }
             if (bubbleCoroutine != null)
             {
                 StopCoroutine(bubbleCoroutine);
@@ -97,9 +269,9 @@ namespace Assets.Scripts.UI
             bubbleCoroutine = StartCoroutine(DisplayBubbleForSecondsCoroutine(icon, seconds));
         }
 
-        private IEnumerator DisplayBubbleForSecondsCoroutine(BubbleIcon icon, float seconds)
+        private IEnumerator DisplayBubbleForSecondsCoroutine(BubbleIcon icon, float seconds, bool show = true)
         {
-            DisplayIcon(icon);
+            if (show) DisplayIcon(icon);
 
             yield return new WaitForSeconds(seconds);
 
