@@ -12,12 +12,8 @@ public class GoodSoupBobbing : MonoBehaviour
     public AudioSource src;
     public AudioClip whoosh;
     [SerializeField] Material _amberFaceMaterial;
-    /// <summary>True while the logo is still flying in; the letters can't be clicked until it has landed.</summary>
-    public bool IntroRunning => _introRunning;
     private void OnEnable()
     {
-        // Clickable letters (and Amber falling off her O) need no scene setup.
-        if (GetComponent<LogoLetters>() == null) gameObject.AddComponent<LogoLetters>();
         
 		Texture2D text = Resources.Load<Texture2D>("Textures/FacialExpressions/" + AmberVisual.faceToTexture[StoryDatastore.Instance.FaceOption.Value]);
         _amberFaceMaterial.SetTexture("_BaseMap", text);

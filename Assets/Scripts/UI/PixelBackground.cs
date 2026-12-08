@@ -330,3 +330,42 @@ public static class FlatRoomWalls
         }
     }
 }
+
+/// <summary>
+/// Stops the stock Unity sky / default blue from flashing up between scenes. Several cameras were left on
+/// "clear to skybox", so for the moment between one scene unloading and the next one drawing (a room change,
+/// or the first frame of a cutscene) that is what showed. Every camera is switched to clearing to a plain
+/// black instead, which matches the fader.
+/// </summary>
+public static class NoSkyboxFlash
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Init()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Apply();
+    private static void OnActiveSceneChanged(Scene from, Scene to) => Apply();
+
+    private static void Apply()
+    {
+        // No sky at all, so nothing can fall back to it.
+        bool hadSky = RenderSettings.skybox != null;
+        RenderSettings.skybox = null;
+        foreach (Camera camera in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (camera.clearFlags != CameraClearFlags.Skybox) continue;
+            // Cameras that draw into a texture (Amber's portrait and the like) rely on their own see-through
+            // background, so they are left exactly as they are - unless the scene really had a sky, in which
+            // case that sky was what flashed up (the cutscenes) and it becomes black like everything else.
+            if (camera.targetTexture != null && !hadSky) continue;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            // Black, to match the fader: a gap between scenes then just looks like the fade holding.
+            camera.backgroundColor = Color.black;
+        }
+    }
+}
