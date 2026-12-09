@@ -439,10 +439,42 @@ public class grid_manager : MonoBehaviour
             tpos /= 4;
         }
         char_s.transform.position = tpos;
+        FaceIntoRoom(ttile);
 
         if (find_path == efind_path.once_per_turn || find_path == efind_path.max_tiles)
             find_paths_static(char_s);
     }
+    /// <summary>
+    /// When Amber comes in through a door she keeps whatever way her body faced in the saved scene until her
+    /// first step, so she could walk in backwards for a moment. Turn her to face into the room instead.
+    /// Runs once she is placed rather than in Start: the floor tiles are UI laid out by a GridLayoutGroup, and in
+    /// Start they all still sit at the same spot.
+    /// Not used when she wakes up in bed; the bed scene sets up her pose itself.
+    /// </summary>
+    void FaceIntoRoom(tile entrance)
+    {
+        if (entrance == null || char_s == null || char_s.tr_body == null || db_tiles == null || db_tiles.Count == 0) return;
+        if (doors != null && entrance == doors.WakeUpTile) return;
+
+        Vector3 centre = Vector3.zero;
+        int count = 0;
+        foreach (var t in db_tiles)
+        {
+            if (t == null) continue;
+            centre += t.transform.position;
+            count++;
+        }
+        if (count == 0) return;
+        centre /= count;
+
+        Vector3 dir = centre - entrance.transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.0001f) return;
+        // Amber only ever faces the four grid directions.
+        dir = Mathf.Abs(dir.x) > Mathf.Abs(dir.z) ? new Vector3(Mathf.Sign(dir.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(dir.z));
+        char_s.SetArbitraryRot(dir);
+    }
+
     public void FixCharacterBetweenScenes() {
         Start();
     }

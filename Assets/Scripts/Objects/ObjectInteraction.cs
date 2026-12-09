@@ -99,8 +99,12 @@ public class ObjectInteraction : MonoBehaviour
             }
         }
         TurnOffOutlines();
+        // Amber's interactions use the same pop as the player's clicks.
+        InteractionPunch.Frames = punchFrames;
+        InteractionPunch.FrameTime = punchFrameTime;
+        InteractionPunch.Host = this;
     }
-    
+
     private void Start()
     {
         interactions = new();
@@ -118,7 +122,7 @@ public class ObjectInteraction : MonoBehaviour
                 // A little random pitch so repeated clicks don't sound identical.
                 playerInteractSoundSource.pitch = Random.Range(1f - blipPitchVariation, 1f + blipPitchVariation);
                 playerInteractSoundSource.PlayOneShot(playerInteractBlip);
-                if (targettedObject != null) StartCoroutine(Punch(targettedObject.transform));
+                if (targettedObject != null) InteractionPunch.Play(targettedObject.transform, this);
                 StartCoroutine(AllowClicking());
             }
             else if (targettedObject != null && !coolingDownClickAction && IsBlockedBySight(targettedObject))
@@ -191,8 +195,6 @@ public class ObjectInteraction : MonoBehaviour
     [SerializeField] float[] punchFrames = { 1.08f, 1.03f, 0.97f };
     [SerializeField] float punchFrameTime = 0.05f;
 
-    private readonly HashSet<Transform> _punching = new HashSet<Transform>();
-
     /// <summary>Plays the interaction blip at a given pitch, for other bits of UI that want the same sound.</summary>
     public void PlayBlip(float pitch, float volume = 1f)
     {
@@ -201,20 +203,6 @@ public class ObjectInteraction : MonoBehaviour
         playerInteractSoundSource.PlayOneShot(playerInteractBlip, volume);
     }
 
-    /// <summary>A few held frames of scale, stop-motion style, so a click visibly lands on the object.</summary>
-    IEnumerator Punch(Transform target)
-    {
-        if (punchFrames == null || punchFrames.Length == 0 || !_punching.Add(target)) yield break;
-        Vector3 restingScale = target.localScale;
-        foreach (float size in punchFrames)
-        {
-            if (target == null) break;
-            target.localScale = restingScale * size;
-            yield return new WaitForSecondsRealtime(punchFrameTime);
-        }
-        if (target != null) target.localScale = restingScale;
-        _punching.Remove(target);
-    }
     // ---- Close calls --------------------------------------------------------------------------------
     // Amber gets a little paranoid when she catches something the player just touched: it is still
     // mid-action, or only just finished, when it comes into her view. Things she finds changed later

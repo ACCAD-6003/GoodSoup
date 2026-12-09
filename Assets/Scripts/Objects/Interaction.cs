@@ -137,6 +137,13 @@ public abstract class Interaction : MonoBehaviour
 
 		IsInProgress = true;
 
+		// The player's clicks pop the object (ObjectInteraction); give Amber's own uses the same pop.
+		if (!isPlayer)
+		{
+			var used = GetComponentInParent<InteractableObject>();
+			InteractionPunch.Play(used != null ? used.transform : transform, this);
+		}
+
 		DoAction();
 	}
 

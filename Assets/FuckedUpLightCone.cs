@@ -14,11 +14,11 @@ public class FuckedUpLightCone : MonoBehaviour
     [SerializeField] bool useSubtleCone = true;
     [SerializeField] Color color = new Color(1f, 0.95f, 0.6f, 1f);
     [Tooltip("How strongly the lit pixels tint what is behind them.")]
-    [SerializeField, Range(0f, 1f)] float opacity = 0.18f;
+    [SerializeField, Range(0f, 1f)] float opacity = 0.19f;
     [Tooltip("Fraction of pixels lit near Amber.")]
-    [SerializeField, Range(0f, 1f)] float coverage = 0.4f;
+    [SerializeField, Range(0f, 1f)] float coverage = 0.42f;
     [Tooltip("Fraction of pixels lit at the far end of the cone.")]
-    [SerializeField, Range(0f, 1f)] float endCoverage = 0.1f;
+    [SerializeField, Range(0f, 1f)] float endCoverage = 0.105f;
     [Tooltip("Size of the dither blocks in screen pixels (the room art uses 3).")]
     [SerializeField] float ditherPixelSize = 3f;
 
@@ -27,6 +27,8 @@ public class FuckedUpLightCone : MonoBehaviour
     [SerializeField] float roomHeight = 6f;
     [Tooltip("Pull the cut-off this far inside the walls.")]
     [SerializeField] float wallInset = 0.05f;
+    [Tooltip("How far the cone sits above the floor, used when Amber has no GridCharacter to measure from.")]
+    [SerializeField] float eyeHeight = 2.4f;
 
     const int ConeHitLayer = 29; // "Walls"
     const float ScalePerUnit = 0.0265f;
@@ -52,7 +54,10 @@ public class FuckedUpLightCone : MonoBehaviour
     void Awake()
     {
         var character = GetComponentInParent<GridCharacter>();
-        _floorReference = character != null ? character.transform : transform.root;
+        // Some rooms' Amber (the kitchen's) isn't under a GridCharacter, and her scene root sits far below the
+        // floor; measuring from that put the cut-off under the floor and hid the whole cone. Without a
+        // character, measure from the cone itself instead.
+        _floorReference = character != null ? character.transform : null;
 
         if (useSubtleCone)
         {
@@ -103,11 +108,13 @@ public class FuckedUpLightCone : MonoBehaviour
             return;
         }
 
-        // The walls surround the room, so the middle of them is somewhere inside it.
-        Vector3 centre = Vector3.zero;
-        foreach (var bounds in walls) centre += bounds.center;
-        centre /= walls.Count;
-        centre.y = _floorReference.position.y + 0.5f;
+        // The walls surround the room, so the middle of them is somewhere inside it. Median rather than
+        // average, so one stray box (the kitchen has a huge one off to the side) can't drag the middle
+        // out of the room and clip the whole cone away.
+        Vector3 centre = new Vector3(
+            Median(walls.ConvertAll(b => b.center.x)),
+            FloorY() + 0.5f,
+            Median(walls.ConvertAll(b => b.center.z)));
 
         foreach (var bounds in walls)
         {
@@ -134,6 +141,16 @@ public class FuckedUpLightCone : MonoBehaviour
         }
     }
 
+    /// <summary>Height of the floor Amber is standing on.</summary>
+    float FloorY() => _floorReference != null ? _floorReference.position.y : transform.position.y - eyeHeight;
+
+    static float Median(System.Collections.Generic.List<float> values)
+    {
+        values.Sort();
+        int mid = values.Count / 2;
+        return values.Count % 2 == 1 ? values[mid] : 0.5f * (values[mid - 1] + values[mid]);
+    }
+
     void Update()
     {
         bool didHit = Physics.Raycast(transform.position, -transform.forward, out RaycastHit hit, 999, 1 << ConeHitLayer);
@@ -151,7 +168,7 @@ public class FuckedUpLightCone : MonoBehaviour
 
         // Height is relative to the floor Amber is standing on, so it follows her between rooms.
         Vector3 clipMax = _clipMax;
-        clipMax.y = Mathf.Min(_ceilingY, _floorReference.position.y + roomHeight);
+        clipMax.y = Mathf.Min(_ceilingY, FloorY() + roomHeight);
 
         _material.SetColor(ColorId, color);
         _material.SetFloat(OpacityId, opacity);

@@ -254,3 +254,12 @@ third-party examples	Assets/pathfinding_grid/examples/pathfinding_big_char.unity
 third-party examples	Assets/pathfinding_grid/examples/pathfinding_max_tiles.unity
 third-party examples	Assets/pathfinding_grid/examples/pathfinding_on_hover.unity
 third-party examples	Assets/pathfinding_grid/examples/pathfinding_once_per_turn.unity
+
+2026-12-07: Codex's room "Lighting Prototype" scenes were promoted into the live scenes (Hallway, Bedroom,
+Bathroom, AtSchool, Kitchen). The prototypes and the pre-swap live scenes are in Assets/Scenes/InGame here.
+The one-off editor generators that built them (RentalApartmentPolish, BedroomSurfacePolish, BedroomPropPolish,
+RoomLightingPrototypes, KitchenLightingPrototype) are in Assets/Editor here; their generated meshes and
+materials stay in the project under Assets/Scenes/InGame/*Lighting Prototype Assets/.
+Also moved there: 18 prototype assets nothing in the build used any more (wall shader, art/rug/key decals, editor backdrops).
+
+# Restored (user wanted Codex brighter bedroom paintings): Even Room Walls.shader, Bedroom artwork - Avocado/Beach/Strawberry.mat moved back to Assets/Scenes/InGame/Room Lighting Prototype Assets.
