@@ -1,4 +1,4 @@
-﻿using Sirenix.OdinInspector;
+using Sirenix.OdinInspector;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,7 +16,9 @@ namespace Assets.Scripts.UI
 		}
 
 		public enum BubbleIcon { HAPPY, HAPPY_SUNSHINE, SAD, PARANOID, ANNOYANCE, SLEEPING, PHONE, COLD, BRUSH, SHOWERING, TOOTHBRUSH, OH_WHERE_IS_MY_HAIRBRUSH, HAPPY_LAUNDRY, SAD_LAUNDRY,
-        DIRTY_OUTFIT, SICK_OUTFIT, HAPPY_TOWEL, DAMN_THIS_FOOD_BLOWS, POG_CHEF, MID_SOUP, OK_IM_COMING}
+        DIRTY_OUTFIT, SICK_OUTFIT, HAPPY_TOWEL, DAMN_THIS_FOOD_BLOWS, POG_CHEF, MID_SOUP, OK_IM_COMING,
+        // "Huh?" at the stove, showing the heat she found it on.
+        CONFUSED_LOW_HEAT, CONFUSED_MEDIUM_HEAT, CONFUSED_HIGH_HEAT}
         public Dictionary<BubbleIcon, BubbleData> Bubbles;
     }
 }

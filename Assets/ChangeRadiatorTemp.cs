@@ -18,6 +18,9 @@ public class ChangeRadiatorTemp : Interaction
         SetTint(radiatorMaterial, hot ? new Color(0.7764705882352941f, 0.44313725490196076f, 0.44313725490196076f) : new Color(0.76f, 0.76f, 0.76f));
         SetTint(towelMaterial, hot ? new Color(0.9176470588235294f, 0.4980392156862745f, 0.6078431372549019f) : new Color(0.9764705882352941f, 0.7843137254901961f, 0.8352941176470589f));
     }
+    // The colour shift is too subtle for her to notice.
+    public override CloseCallRule CloseCall => CloseCallRule.Never;
+
     public override void DoAction()
     {
         if (StoryDatastore.Instance.RadiatorHot.Value)

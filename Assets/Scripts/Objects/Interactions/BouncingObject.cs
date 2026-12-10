@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class BouncingObject : Interaction
 {
+    [Tooltip("Plays the hop this many times slower than real gravity, so Amber has more of a chance to see it move.")]
+    [SerializeField] float slowMotion = 1.3f;
+
     public override void LoadData(StoryDatastore data)
     {
 
@@ -27,10 +30,12 @@ public class BouncingObject : Interaction
 
         float endTime = impulseVelocity / -g;
 
-        for (float t = 0; t <= endTime; t += Time.deltaTime)
+        float slow = Mathf.Max(0.1f, slowMotion);
+        for (float t = 0; t <= endTime * slow; t += Time.deltaTime)
         {
+            float tt = t / slow;
             transform.position = initialPosition 
-                + Vector3.up * (impulseVelocity * t + g * t * t);
+                + Vector3.up * (impulseVelocity * tt + g * tt * tt);
             yield return new WaitForEndOfFrame();
         }
 

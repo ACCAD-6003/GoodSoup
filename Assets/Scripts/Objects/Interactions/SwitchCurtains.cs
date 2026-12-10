@@ -11,6 +11,18 @@ public class SwitchCurtains : Interaction
         stateTwo.SetState(!StoryDatastore.Instance.CurtainsOpen.Value);
     }
 
+    // By day it's an instant swap: it only counts if the curtains change right where she's looking. After
+    // school (evening) a change in the light is obvious, so she also notices them having changed shortly after.
+    public override CloseCallRule CloseCall
+    {
+        get
+        {
+            var data = StoryDatastore.Instance;
+            bool evening = data != null && (data.CurrentGamePhase.Value == GamePhase.AMBER_BACK || data.CurrentGamePhase.Value == GamePhase.SLEEP_TIME);
+            return evening ? CloseCallRule.SeenChanged : CloseCallRule.AppearsInSight;
+        }
+    }
+
     public override void DoAction()
     {
         StoryDatastore.Instance.CurtainsOpen.Value = !StoryDatastore.Instance.CurtainsOpen.Value;

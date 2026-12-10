@@ -17,6 +17,10 @@ public class PullObjectWithPhysics : Interaction
     [Tooltip("These are modifiers for the book being blown.")]
     [SerializeField] float modifier = 10f;
 
+    // She notices a book if she sees it sliding or falling; one already lying on the floor is fine.
+    public override bool IsVisiblyMoving =>
+        (IsInProgress && !usedUp) || (_rb != null && !_rb.isKinematic && !_rb.IsSleeping() && _rb.linearVelocity.sqrMagnitude > 0.05f);
+
     private void Awake()
     {
         _rb = gameObject.GetComponent<Rigidbody>();

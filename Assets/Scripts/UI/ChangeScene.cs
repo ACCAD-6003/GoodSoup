@@ -16,7 +16,7 @@ public class ChangeScene : MonoBehaviour
     public void SwitchScene(string sceneName) {
         if (EndingSetup.timesBeaten >= 9 && !Globals.UnlockedEndings.ContainsKey(Ending.TOUCH_GRASS) && StoryDatastore.Instance != null) {
             StoryDatastore.Instance.ChosenEnding.Value = Ending.TOUCH_GRASS;
-            SceneManager.LoadScene("Endings");
+            ScreenFader.LoadScene("Endings");
             return;
         }
         SceneManager.LoadScene(sceneName);

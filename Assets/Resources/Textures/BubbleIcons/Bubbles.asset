@@ -54,6 +54,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 3628cf4963a0dd94db73a8167f378af4, type: 3}
     - {fileID: 8300000, guid: ddbcfd84c4fa0d645b3699b39b0443a8, type: 3}
     - {fileID: 8300000, guid: cbb578d6d7d87ee41b61a64beed32275, type: 3}
+    - {fileID: 21300000, guid: e60e672a6e69e1d4a8effb2905f7d2fe, type: 3}
+    - {fileID: 21300000, guid: b4ff7e1eb62f4db41aa0fb502d1d2016, type: 3}
+    - {fileID: 21300000, guid: 2ef2f35cd5b3ca042a7690a173076f9f, type: 3}
     SerializedBytesString: 
     Prefab: {fileID: 0}
     PrefabModificationsReferencedUnityObjects: []
@@ -61,13 +64,10 @@ MonoBehaviour:
     SerializationNodes:
     - Name: Bubbles
       Entry: 7
-      Data: 0|System.Collections.Generic.Dictionary`2[[Assets.Scripts.UI.UIElements+BubbleIcon,
-        Assembly-CSharp],[Assets.Scripts.UI.UIElements+BubbleData, Assembly-CSharp]],
-        mscorlib
+      Data: 0|System.Collections.Generic.Dictionary`2[[Assets.Scripts.UI.UIElements+BubbleIcon, Assembly-CSharp],[Assets.Scripts.UI.UIElements+BubbleData, Assembly-CSharp]], mscorlib
     - Name: comparer
       Entry: 7
-      Data: 1|System.Collections.Generic.EnumEqualityComparer`1[[Assets.Scripts.UI.UIElements+BubbleIcon,
-        Assembly-CSharp]], mscorlib
+      Data: 1|System.Collections.Generic.EnumEqualityComparer`1[[Assets.Scripts.UI.UIElements+BubbleIcon, Assembly-CSharp]], mscorlib
     - Name: 
       Entry: 12
       Data: 0
@@ -79,7 +79,7 @@ MonoBehaviour:
       Data: 
     - Name: 
       Entry: 12
-      Data: 18
+      Data: 21
     - Name: 
       Entry: 7
       Data: 
@@ -94,8 +94,7 @@ MonoBehaviour:
       Data: 0
     - Name: audioClips
       Entry: 7
-      Data: 3|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 3|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -131,8 +130,7 @@ MonoBehaviour:
       Data: 3
     - Name: audioClips
       Entry: 7
-      Data: 5|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 5|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 1
@@ -165,8 +163,7 @@ MonoBehaviour:
       Data: 4
     - Name: audioClips
       Entry: 7
-      Data: 7|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 7|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 1
@@ -199,8 +196,7 @@ MonoBehaviour:
       Data: 6
     - Name: audioClips
       Entry: 7
-      Data: 9|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 9|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -236,8 +232,7 @@ MonoBehaviour:
       Data: 9
     - Name: audioClips
       Entry: 7
-      Data: 11|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 11|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -273,8 +268,7 @@ MonoBehaviour:
       Data: 12
     - Name: audioClips
       Entry: 7
-      Data: 13|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 13|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 0
@@ -304,8 +298,7 @@ MonoBehaviour:
       Data: 13
     - Name: audioClips
       Entry: 7
-      Data: 15|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 15|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 3
@@ -344,8 +337,7 @@ MonoBehaviour:
       Data: 17
     - Name: audioClips
       Entry: 7
-      Data: 17|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 17|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -381,8 +373,7 @@ MonoBehaviour:
       Data: 18
     - Name: audioClips
       Entry: 7
-      Data: 19|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 19|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 1
@@ -415,8 +406,7 @@ MonoBehaviour:
       Data: 20
     - Name: audioClips
       Entry: 7
-      Data: 21|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 21|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -452,8 +442,7 @@ MonoBehaviour:
       Data: 21
     - Name: audioClips
       Entry: 7
-      Data: 23|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 23|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -489,8 +478,7 @@ MonoBehaviour:
       Data: 23
     - Name: audioClips
       Entry: 7
-      Data: 25|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 25|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 1
@@ -523,8 +511,7 @@ MonoBehaviour:
       Data: 25
     - Name: audioClips
       Entry: 7
-      Data: 27|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 27|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 3
@@ -563,8 +550,7 @@ MonoBehaviour:
       Data: 29
     - Name: audioClips
       Entry: 7
-      Data: 29|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 29|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -600,8 +586,7 @@ MonoBehaviour:
       Data: 30
     - Name: audioClips
       Entry: 7
-      Data: 31|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 31|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 1
@@ -634,8 +619,7 @@ MonoBehaviour:
       Data: 31
     - Name: audioClips
       Entry: 7
-      Data: 33|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 33|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -671,8 +655,7 @@ MonoBehaviour:
       Data: 33
     - Name: audioClips
       Entry: 7
-      Data: 35|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 35|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 2
@@ -708,8 +691,7 @@ MonoBehaviour:
       Data: 34
     - Name: audioClips
       Entry: 7
-      Data: 37|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]],
-        mscorlib
+      Data: 37|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
     - Name: 
       Entry: 12
       Data: 3
@@ -722,6 +704,105 @@ MonoBehaviour:
     - Name: 
       Entry: 10
       Data: 37
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 
+    - Name: $k
+      Entry: 3
+      Data: 21
+    - Name: $v
+      Entry: 7
+      Data: 38|Assets.Scripts.UI.UIElements+BubbleData, Assembly-CSharp
+    - Name: icon
+      Entry: 10
+      Data: 38
+    - Name: audioClips
+      Entry: 7
+      Data: 39|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
+    - Name: 
+      Entry: 12
+      Data: 1
+    - Name: 
+      Entry: 10
+      Data: 19
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 
+    - Name: $k
+      Entry: 3
+      Data: 22
+    - Name: $v
+      Entry: 7
+      Data: 40|Assets.Scripts.UI.UIElements+BubbleData, Assembly-CSharp
+    - Name: icon
+      Entry: 10
+      Data: 39
+    - Name: audioClips
+      Entry: 7
+      Data: 41|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
+    - Name: 
+      Entry: 12
+      Data: 1
+    - Name: 
+      Entry: 10
+      Data: 19
+    - Name: 
+      Entry: 13
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 
+    - Name: $k
+      Entry: 3
+      Data: 23
+    - Name: $v
+      Entry: 7
+      Data: 42|Assets.Scripts.UI.UIElements+BubbleData, Assembly-CSharp
+    - Name: icon
+      Entry: 10
+      Data: 40
+    - Name: audioClips
+      Entry: 7
+      Data: 43|System.Collections.Generic.List`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]], mscorlib
+    - Name: 
+      Entry: 12
+      Data: 1
+    - Name: 
+      Entry: 10
+      Data: 19
     - Name: 
       Entry: 13
       Data: 

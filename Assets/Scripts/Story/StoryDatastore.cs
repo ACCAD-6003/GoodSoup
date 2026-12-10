@@ -100,6 +100,8 @@ public class StoryDatastore : MonoBehaviour
     public ComputerHUD.EmailState EmailStateAmberReactedTo = ComputerHUD.EmailState.NOTHING_CHANGED;
     // How much paranoia this run has already come from Amber catching things moving (see ObjectInteraction).
     public float CloseCallParanoiaGiven = 0f;
+    // How many times this run Amber has found her stove/oven heat changed: confused, then annoyed, then spooked.
+    public int StoveMeddlingNoticed = 0;
     // Fan orientations per room, so a rotated fan doesn't snap back when the room reloads.
     public System.Collections.Generic.Dictionary<string, int> FanOrientations = new System.Collections.Generic.Dictionary<string, int>();
 

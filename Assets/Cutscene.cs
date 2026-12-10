@@ -33,7 +33,9 @@ public class Cutscene : MonoBehaviour
         }
         else 
         {
-			SceneManager.LoadScene(sceneNameToTransitionTo);
+			// Endings fade in from black like every other way into them.
+			if (sceneNameToTransitionTo == "Endings") ScreenFader.LoadScene(sceneNameToTransitionTo);
+			else SceneManager.LoadScene(sceneNameToTransitionTo);
 		}
     }
 }

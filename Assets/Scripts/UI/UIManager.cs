@@ -168,6 +168,7 @@ namespace Assets.Scripts.UI
 
 		public void ClearBubble()
         {
+            _hasStanding = false;
             if (bubbleCoroutine != null)
             {
                 bubbleCoroutine = null;
@@ -227,8 +228,34 @@ namespace Assets.Scripts.UI
                 && Time.unscaledTime - _shownAt < RepeatReactionWindow;
         }
 
+        /// <summary>True while this bubble is up.</summary>
+        public bool IsShowing(BubbleIcon icon)
+        {
+            return bubble != null && bubble.gameObject.activeSelf && icon == _shownIcon;
+        }
+
+        // The open-ended bubble that was up when a quick flinch interrupted it, to put back afterwards.
+        // Any other bubble going up (or the bubble being cleared) forgets it, so it never covers a newer reaction.
+        private bool _hasStanding;
+        private BubbleIcon _standing;
+
+        /// <summary>
+        /// A quick flinch: shows the bubble briefly, then puts back whatever open-ended bubble she was showing
+        /// before (a "where's my hairbrush" ask, say), so a passing scare doesn't wipe out her actual request.
+        /// </summary>
+        public void DisplayQuickReaction(BubbleIcon icon, float seconds)
+        {
+            bool hadStanding = bubble != null && bubble.gameObject.activeSelf && bubbleCoroutine == null && _shownIcon != icon;
+            BubbleIcon standing = _shownIcon;
+            bool keepEarlier = _hasStanding && JustReacted(icon);
+            DisplaySimpleBubbleForSeconds(icon, seconds);
+            if (hadStanding) { _hasStanding = true; _standing = standing; }
+            else if (!keepEarlier) _hasStanding = false;
+        }
+
         public void DisplaySimpleBubbleTilInterrupted(BubbleIcon icon)
         {
+            _hasStanding = false;
             if (JustReacted(icon))
             {
                 // Same bubble, now open-ended: drop the timer that would have closed it.
@@ -263,6 +290,7 @@ namespace Assets.Scripts.UI
                 bubbleCoroutine = null;
             }
             ClearBubble();
+            _hasStanding = false;
 
             Debug.Log(icon.ToString() + " ::: " + seconds.ToString());
 
@@ -277,8 +305,19 @@ namespace Assets.Scripts.UI
 
             if (bubbleCoroutine != null)
             {
+                bool restore = _hasStanding;
+                BubbleIcon standing = _standing;
                 ClearBubble();
                 bubbleCoroutine = null;
+                // Only reached if nothing else used the bubble meanwhile (anything that does stops this timer
+                // or forgets the standing bubble), so putting it back can't cover a newer reaction.
+                if (restore && icons.Bubbles != null && icons.Bubbles.TryGetValue(standing, out var data))
+                {
+                    bubble.gameObject.SetActive(true);
+                    bubble.mainIcon.sprite = data.icon;
+                    _shownIcon = standing;
+                    _shownAt = Time.unscaledTime;
+                }
             }
         }
     }

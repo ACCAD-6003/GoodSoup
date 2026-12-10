@@ -9,6 +9,8 @@ public class MoveObject : Interaction
     [SerializeField] SpecialObject specialObject = SpecialObject.NONE;
     public StoryData<bool> _moved;
     // The moved / unmoved versions are often separate objects, so the state isn't visible on this one.
+    // An instant swap: only counts if something pops in or out right where she's looking.
+    public override CloseCallRule CloseCall => CloseCallRule.AppearsInSight;
     public override string HiddenState => _moved != null && _moved.Value ? "moved" : "unmoved";
     public AudioSource _optionalSrc;
     public AudioClip _optionalSoundForBeforeMovedToAfter;

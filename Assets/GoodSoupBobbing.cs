@@ -78,6 +78,8 @@ public class GoodSoupBobbing : MonoBehaviour
         _introRunning = false;
     }
     private bool _introRunning = false;
+    /// <summary>True while the title is still flying in (letters aren't clickable yet).</summary>
+    public bool IntroRunning => _introRunning;
     private void OnDisable()
     {
         // Leaving the title mid-intro (e.g. clicking ENDINGS early) killed the coroutine and

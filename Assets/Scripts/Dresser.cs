@@ -46,8 +46,6 @@ public class Dresser : Interaction
             shirt.Value.SetActive(false);
         }
         StoryDatastore.Instance.ChosenClothing.Value = ClothingOption.NONE;
-        // Hangers stop being swappable once she is dressed (otherwise the next swap makes a shirt vanish).
-        StoryDatastore.Instance.ShirtPickedUp.Value = true;
         EndAction();
     }
 }

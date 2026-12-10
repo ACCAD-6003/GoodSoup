@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,12 +17,12 @@ namespace Assets.Scripts.AI.CoreNodes
 				if (StoryDatastore.Instance.FoodQuality.Value < 0f)
 				{
 					StoryDatastore.Instance.ChosenEnding.Value = Ending.MID_SOUP;
-					SceneManager.LoadScene("Endings");
+					ScreenFader.LoadScene("Endings");
 				}
 				else
 				{
 					StoryDatastore.Instance.ChosenEnding.Value = Ending.GOOD_SOUP;
-					SceneManager.LoadScene("GoodSoupCutscene");
+					ScreenFader.LoadScene("GoodSoupCutscene");
 				}
 				return;
 			}

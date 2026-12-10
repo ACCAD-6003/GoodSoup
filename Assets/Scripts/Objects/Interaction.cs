@@ -156,6 +156,29 @@ public abstract class Interaction : MonoBehaviour
 	/// </summary>
 	public virtual string HiddenState => "";
 
+	public enum CloseCallRule
+	{
+		/// <summary>She never gets spooked by this one (instant shuffles, subtle changes).</summary>
+		Never,
+		/// <summary>Only if she sees it while it's actually moving (a bounce, a book falling).</summary>
+		SeenMoving,
+		/// <summary>An instant swap: only if something pops into or out of view inside her line of sight at that very
+		/// moment (a shirt appearing on the bed she's looking at). If nothing changes where she's looking, it's free.</summary>
+		AppearsInSight,
+		/// <summary>If she sees it moving, or catches it looking different shortly after (writing on the mirror).</summary>
+		SeenChanged,
+	}
+
+	/// <summary>When Amber catching this interaction gives her a close call. See ObjectInteraction.</summary>
+	public virtual CloseCallRule CloseCall => CloseCallRule.SeenMoving;
+
+	/// <summary>True while the object is visibly in motion because of this interaction.</summary>
+	public virtual bool IsVisiblyMoving => IsInProgress && !usedUp;
+
+	[Tooltip("Loud enough that Amber notices it from anywhere in the room once she is awake (the alarm clock), even if she can't see it.")]
+	[SerializeField]
+	public bool amberHearsIt = false;
+
 	public void EndAction()
 	{
 		IsInProgress = false;

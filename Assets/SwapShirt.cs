@@ -7,6 +7,9 @@ using UnityEngine;
 
 public class SwapShirt : Interaction
 {
+    // Swapping puts a shirt on the bed: counts if that (or the hanger change) happens where she's looking.
+    public override CloseCallRule CloseCall => CloseCallRule.AppearsInSight;
+
     [SerializeField] ClothingOption startingShirt;
     [SerializeField] Shirts shirtOptions;
     [SerializeField] Shirts shirtOnBed;

@@ -1,4 +1,4 @@
-﻿using Assets.Scripts.UI;
+using Assets.Scripts.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,7 +39,7 @@ namespace Assets.Scripts.Objects.Interactions
                     UIManager.Instance.DisplaySimpleBubbleTilInterrupted(UIElements.BubbleIcon.ANNOYANCE);
                     StoryDatastore.Instance.Annoyance.Value += 5f;
                     StoryDatastore.Instance.ChosenEnding.Value = Ending.KICKED_OUT_OF_COLLEGE;
-                    SceneManager.LoadScene("Endings");
+                    ScreenFader.LoadScene("Endings");
                     break;
                 case ComputerHUD.EmailState.NICE_EMAIL_CONFIRMED:
                     // Change this to relief

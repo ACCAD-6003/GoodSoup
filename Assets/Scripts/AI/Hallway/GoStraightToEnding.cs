@@ -7,6 +7,6 @@ public class GoStraightToEnding : IEvaluateOnce
     public override void Run()
     {
         StoryDatastore.Instance.ChosenEnding.Value = ending;
-        SceneManager.LoadScene("Endings");
+        ScreenFader.LoadScene("Endings");
     }
 }

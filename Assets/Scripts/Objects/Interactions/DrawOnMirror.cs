@@ -52,6 +52,9 @@ public class DrawOnMirror : Interaction
         // reference so no body necessary
     }
 
+    // Writing appearing on the mirror is unmissable, even after the fact.
+    public override CloseCallRule CloseCall => CloseCallRule.SeenChanged;
+
     public override void DoAction()
     {
         if (StoryDatastore.Instance.MirrorState.Value == MirrorState.FOGGED)

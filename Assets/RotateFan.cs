@@ -18,6 +18,14 @@ public class RotateFan : Interaction
         rotationAmount = (360 / numberOfOrientations);
     }
     bool _bouncing = false;
+
+    [Header("Breeze")]
+    [Tooltip("If the fan ends up blowing on Amber she shivers (a cold bubble, no mood change).")]
+    [SerializeField] bool amberFeelsTheBreeze = false;
+    [SerializeField] float breezeRange = 7f;
+    [SerializeField] float breezeHalfAngle = 25f;
+    // Turning the fan never spooks her; whatever it blows over has its own reaction.
+    public override CloseCallRule CloseCall => CloseCallRule.Never;
     string SaveKey => gameObject.scene.name + "/" + name;
     void ApplyRotation()
     {
@@ -61,6 +69,7 @@ public class RotateFan : Interaction
         }
         _bouncing = false;
         if (StoryDatastore.Instance != null) SaveData(StoryDatastore.Instance);
+        BlowOnAmber();
 
         if (orientationIndex == orientationToDoFanAction)
         {
@@ -86,6 +95,18 @@ public class RotateFan : Interaction
         else {
             EndAction();
         }
+    }
+
+    /// <summary>The fan blows along its local +X. If that's at Amber, she feels it.</summary>
+    void BlowOnAmber()
+    {
+        if (!amberFeelsTheBreeze || Assets.Scripts.UI.UIManager.Instance == null) return;
+        var oi = FindObjectOfType<ObjectInteraction>();
+        if (oi == null || oi.Amber == null || !oi.Amber.gameObject.activeInHierarchy) return;
+        Vector3 toAmber = oi.Amber.position - transform.position; toAmber.y = 0f;
+        Vector3 blow = transform.right; blow.y = 0f;
+        if (toAmber.magnitude > breezeRange || Vector3.Angle(blow, toAmber) > breezeHalfAngle) return;
+        Assets.Scripts.UI.UIManager.Instance.DisplayQuickReaction(Assets.Scripts.UI.UIElements.BubbleIcon.COLD, 1.2f);
     }
 
     public override void LoadData(StoryDatastore data)

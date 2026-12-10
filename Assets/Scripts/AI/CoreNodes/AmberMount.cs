@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -51,6 +51,9 @@ namespace Assets.Scripts.AI
             _mount.SetActive(true);
             FindObjectOfType<ObjectInteraction>().Amber = _mount.transform;
         }
+        /// <summary>True while this pose of Amber is the one showing.</summary>
+        public bool IsShowing => _mount != null && _mount.activeInHierarchy;
+
         public void RefreshAmberAppearance() {
 
         }

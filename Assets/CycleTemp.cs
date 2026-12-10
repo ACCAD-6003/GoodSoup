@@ -8,6 +8,8 @@ public class CycleTemp : Interaction
 {
     [SerializeField] OvenTempSprites sprites;
     [SerializeField] Image tempImage;
+    // Changing the heat is sneaky; she catches it by checking on her food instead (HeatingDevice).
+    public override CloseCallRule CloseCall => CloseCallRule.Never;
     public override void DoAction()
     {
         Debug.Log("Old Value: " + StoryDatastore.Instance.HeatSetting.Value + " New Value: " + (HeatSetting)((((int)StoryDatastore.Instance.HeatSetting.Value) + 1) % 3));

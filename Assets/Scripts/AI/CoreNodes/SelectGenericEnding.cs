@@ -1,4 +1,4 @@
-﻿using BehaviorTree;
+using BehaviorTree;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -39,7 +39,7 @@ namespace Assets.Scripts.AI.GeneralNodes
             {
                 StoryDatastore.Instance.ChosenEnding.Value = Ending.ACADEMIC_WEAPON;
             }
-            SceneManager.LoadScene("Endings");
+            ScreenFader.LoadScene("Endings");
         }
     }
 }
