@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class HeatingDevice : MonoBehaviour
+public class HeatingDevice : MonoBehaviour, IAmberErrand
 {
     public GameObject TempCanvas;
     bool cooking = false;
@@ -33,8 +33,8 @@ public class HeatingDevice : MonoBehaviour
     [SerializeField] float meddlingAnnoyance = 0.5f;
     [Tooltip("From the 3rd time on it spooks her: this much paranoia (shares the close-call cap).")]
     [SerializeField] float meddlingParanoia = 0.75f;
-    [Tooltip("How long she looks at the stove before turning the knob back, and after.")]
-    [SerializeField] float lookBeforeFixing = 0.7f, lookAfterFixing = 0.45f;
+    [Tooltip("Once she's walked over: how long she stares at the stove before turning the knob back, and how long she lingers after.")]
+    [SerializeField] float stareBeforeFixing = 1.2f, lingerAfterFixing = 1.0f;
     [Tooltip("Plays when she turns the knob back.")]
     [SerializeField] AudioClip knobClick;
     [Header("Cooking sound")]
@@ -43,7 +43,6 @@ public class HeatingDevice : MonoBehaviour
     [SerializeField] float sizzleVolumeLow = 0.18f, sizzleVolumeMedium = 0.32f, sizzleVolumeHigh = 0.5f;
     [SerializeField] float sizzlePitchLow = 0.85f, sizzlePitchMedium = 1f, sizzlePitchHigh = 1.2f;
     AudioSource _sizzle;
-    bool _reacting;
     [Tooltip("She puts the heat back to how she had it, so burning the place down needs her sat down for a while.")]
     [SerializeField] bool amberFixesTheHeat = true;
     HeatSetting _heatAmberWants;
@@ -168,7 +167,7 @@ public class HeatingDevice : MonoBehaviour
     /// </summary>
     void CheckOnFood(StoryDatastore data)
     {
-        if (!notAlreadyTransitioningAway || _reacting) return;
+        if (!notAlreadyTransitioningAway || AmberDirector.Busy || AmberDirector.IsQueuedOrRunning(this)) return;
         if (_walking == null)
         {
             var player = GameObject.FindGameObjectWithTag("Player");
@@ -184,7 +183,8 @@ public class HeatingDevice : MonoBehaviour
         _sinceCheck = 0f;
         if (data.HeatSetting.Value == _heatAmberWants) return;
         Debug.Log($"Amber checked on the {(isOven ? "oven" : "stove")}: heat is {data.HeatSetting.Value}, she had it on {_heatAmberWants}");
-        StartCoroutine(NoticeMeddling(data));
+        // She walks over to it before reacting (the director pauses her routine and brings her back after).
+        AmberDirector.Request(this);
     }
 
     static UIElements.BubbleIcon ConfusedIcon(HeatSetting found) => found switch
@@ -194,38 +194,38 @@ public class HeatingDevice : MonoBehaviour
         _ => UIElements.BubbleIcon.CONFUSED_LOW_HEAT,
     };
 
-    /// <summary>
-    /// She stops, turns to the stove, reacts, and turns the knob back with a click. The reaction escalates:
-    /// confused the first time, annoyed the second, spooked from then on.
-    /// </summary>
-    IEnumerator NoticeMeddling(StoryDatastore data)
+    // Checking on her food is an errand: she breaks off, walks over to the stove, reacts, and turns it back.
+    public Transform ErrandTarget => transform;
+    public tile ErrandTile => null;
+    public bool ErrandStillNeeded
     {
-        _reacting = true;
-        HeatSetting found = data.HeatSetting.Value;
-        // Hold her routine and her walk for the beat.
-        var tree = FindObjectOfType<BehaviorTree.Tree>();
-        bool pausedTree = tree != null && tree.enabled;
-        if (pausedTree) tree.enabled = false;
-        var grid = FindObjectOfType<grid_manager>();
-        GridCharacter ch = grid != null ? grid.char_s : null;
-        bool pausedWalk = ch != null && ch.enabled;
-        if (pausedWalk) ch.enabled = false;
-        Quaternion facingBefore = ch != null && ch.tr_body != null ? ch.tr_body.rotation : Quaternion.identity;
-        if (ch != null && ch.tr_body != null)
+        get
         {
-            Vector3 toStove = transform.position - ch.tr_body.position; toStove.y = 0f;
-            if (toStove.sqrMagnitude > 0.0001f) ch.SetArbitraryRot(toStove.normalized);
+            var data = StoryDatastore.Instance;
+            return data != null && cooking && notAlreadyTransitioningAway && data.HeatSetting.Value != _heatAmberWants;
         }
+    }
+
+    /// <summary>
+    /// Stood at the stove and facing it: she reacts, stares a moment, turns the knob back with a click, and
+    /// lingers before heading back. The reaction escalates: confused the first time, annoyed the second,
+    /// spooked from then on.
+    /// </summary>
+    public IEnumerator PerformErrand()
+    {
+        var data = StoryDatastore.Instance;
+        HeatSetting found = data.HeatSetting.Value;
+        float bubbleFor = stareBeforeFixing + lingerAfterFixing;
 
         int times = ++data.StoveMeddlingNoticed;
         var ui = UIManager.Instance;
         if (times == 1)
         {
-            if (ui != null) ui.DisplayQuickReaction(ConfusedIcon(found), lookBeforeFixing + lookAfterFixing + 0.6f);
+            if (ui != null) ui.DisplayQuickReaction(ConfusedIcon(found), bubbleFor);
         }
         else if (times == 2)
         {
-            if (ui != null) ui.DisplayQuickReaction(UIElements.BubbleIcon.ANNOYANCE, lookBeforeFixing + lookAfterFixing + 0.6f);
+            if (ui != null) ui.DisplayQuickReaction(UIElements.BubbleIcon.ANNOYANCE, bubbleFor, ReactionAccents.Get("stove"));
             data.Annoyance.Value += meddlingAnnoyance;
         }
         else
@@ -234,7 +234,7 @@ public class HeatingDevice : MonoBehaviour
             if (oi) oi.Spook(this, meddlingParanoia, "found the heat changed again");
         }
 
-        yield return new WaitForSeconds(lookBeforeFixing);
+        yield return new WaitForSeconds(stareBeforeFixing);
         if (amberFixesTheHeat && notAlreadyTransitioningAway && cooking && data.HeatSetting.Value != _heatAmberWants)
         {
             data.HeatSetting.Value = _heatAmberWants;
@@ -242,17 +242,8 @@ public class HeatingDevice : MonoBehaviour
             var clickFrom = src != null ? src : _sizzle;
             if (clickFrom != null && knobClick != null) clickFrom.PlayOneShot(knobClick);
         }
-        yield return new WaitForSeconds(lookAfterFixing);
-
-        // Back to what she was doing (unless the fire ending has taken over).
-        if (ch != null)
-        {
-            if (!ch.moving && ch.tr_body != null) ch.tr_body.rotation = facingBefore;
-            if (pausedWalk) ch.enabled = true;
-        }
-        if (pausedTree && tree != null && notAlreadyTransitioningAway) tree.enabled = true;
+        yield return new WaitForSeconds(lingerAfterFixing);
         _sinceCheck = 0f;
-        _reacting = false;
     }
 
     IEnumerator TransitionAway() {

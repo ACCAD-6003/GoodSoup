@@ -8,6 +8,7 @@ public class ResetGameSave : MonoBehaviour
     public void ResetGame() {
         Globals.UnlockedEndings = new();
         Globals.EndingHintChecked = new();
+        Globals.TipsSeen = new();
         Globals.StopwatchUnlocked = false;
 	    Globals.FirstTitleScreen = true;
         EndingSetup.timesBeaten = 0;

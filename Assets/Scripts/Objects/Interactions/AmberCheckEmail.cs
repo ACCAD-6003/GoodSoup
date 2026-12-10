@@ -45,6 +45,7 @@ namespace Assets.Scripts.Objects.Interactions
                     // Change this to relief
                     UIManager.Instance.DisplaySimpleBubbleTilInterrupted(UIElements.BubbleIcon.HAPPY);
                     StoryDatastore.Instance.Happiness.Value += 5f;
+                    StoryDatastore.Instance.EmailHappiness += 5f;
                     break;
             }
             EndAction();

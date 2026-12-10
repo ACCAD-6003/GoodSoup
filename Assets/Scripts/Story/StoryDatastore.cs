@@ -102,6 +102,13 @@ public class StoryDatastore : MonoBehaviour
     public float CloseCallParanoiaGiven = 0f;
     // How many times this run Amber has found her stove/oven heat changed: confused, then annoyed, then spooked.
     public int StoveMeddlingNoticed = 0;
+    // How much annoyance this run has already come from the ghost interrupting her (clocks, things she tidies),
+    // and which things have already annoyed her: each one only counts the first time (see AmberDirector).
+    public float InterruptionAnnoyanceGiven = 0f;
+    // Happiness that came from the nice email. "A Solid Day" is rated on her chores and meals, so it leaves this out;
+    // "Academic Weapon" (schoolwork) counts everything.
+    public float EmailHappiness = 0f;
+    public System.Collections.Generic.HashSet<string> InterruptionsAnnoyedBy = new System.Collections.Generic.HashSet<string>();
     // Fan orientations per room, so a rotated fan doesn't snap back when the room reloads.
     public System.Collections.Generic.Dictionary<string, int> FanOrientations = new System.Collections.Generic.Dictionary<string, int>();
 

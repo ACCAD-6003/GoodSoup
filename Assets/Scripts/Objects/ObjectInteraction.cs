@@ -34,12 +34,29 @@ public class ObjectInteraction : MonoBehaviour
     private bool coolingDownClickAction = false;
 
     private GhostInput interactions;
+    /// <summary>When the player last clicked in the room (the wake-up nudge waits for them to stall).</summary>
+    public static float LastPlayerClickTime;
 
     public bool IsInAmberSightlines(InteractableObject o) => o != null && IsInAmberSightlines(o.transform.position);
 
+    /// <summary>
+    /// The very start: Amber is fast asleep in bed and isn't watching anything, so she has no view cone and
+    /// nothing is blocked. She wakes when the alarm gets her up, a book hits the floor, or the sun comes in.
+    /// </summary>
+    public static bool AmberAsleepInBed
+    {
+        get
+        {
+            var data = StoryDatastore.Instance;
+            if (data == null || data.CurrentGamePhase.Value != GamePhase.TUTORIAL_BEDROOM) return false;
+            if (data.AmberOutOfBed.Value || data.AnyBookDropped.Value || data.CurtainsOpen.Value) return false;
+            return UIManager.Instance != null && UIManager.Instance.IsShowing(UIElements.BubbleIcon.SLEEPING);
+        }
+    }
+
     public bool IsInAmberSightlines(Vector3 point)
     {
-        if (Amber == null) return false;
+        if (Amber == null || AmberAsleepInBed) return false;
         var cone = Amber.gameObject.GetComponentInChildren<FuckedUpLightCone>();
         if (cone == null) return false;
         Transform viewCone = cone.transform;
@@ -54,17 +71,22 @@ public class ObjectInteraction : MonoBehaviour
 
     bool CanInteractWith(InteractableObject o)
     {
-        if (o == null || o.PlayerInteraction == null || PopUpOpened || PauseScreen.Paused)
+        if (o == null || o.PlayerInteraction == null || PopUpOpened || PauseScreen.Paused || TeachingMoment.Showing)
         {
             return false;
         }
-        return (!o.PlayerInteraction.IsInProgress && !IsInAmberSightlines(o)) || o.CanInteractWhileAmberLooking || o.TryGetComponent(out PopUp _);
+        return (!o.PlayerInteraction.IsInProgress && !IsInAmberSightlines(o)) || o.CanInteractWhileAmberLooking || o.TryGetComponent(out PopUp _)
+            || (CanRingLocked(o) && !IsInAmberSightlines(o));
     }
+
+    /// <summary>A clock whose interaction is locked (she isn't sitting by it) can still be set ringing.</summary>
+    static bool CanRingLocked(InteractableObject o) =>
+        o.PlayerInteraction.IsInProgress && o.TryGetComponent(out RingingClock clock) && clock.CanRingWhileLocked;
 
     /// <summary>True when the only thing stopping the player is that Amber can see the object.</summary>
     bool IsBlockedBySight(InteractableObject o)
     {
-        if (o == null || o.PlayerInteraction == null || PopUpOpened || PauseScreen.Paused) return false;
+        if (o == null || o.PlayerInteraction == null || PopUpOpened || PauseScreen.Paused || TeachingMoment.Showing) return false;
         if (o.CanInteractWhileAmberLooking || o.TryGetComponent(out PopUp _)) return false;
         return !o.PlayerInteraction.IsInProgress && IsInAmberSightlines(o);
     }
@@ -113,6 +135,7 @@ public class ObjectInteraction : MonoBehaviour
 
         interactAction = (CallbackContext c) =>
         {
+            if (!_overUI) LastPlayerClickTime = Time.time;
             InteractableObject targettedObject = _overUI ? null : GetTarget();
 
             if (targettedObject != null && CanInteractWith(targettedObject) && !coolingDownClickAction)
@@ -133,6 +156,9 @@ public class ObjectInteraction : MonoBehaviour
                 playerInteractSoundSource.PlayOneShot(playerInteractBlip, deniedBlipVolume);
                 GhostHand.Wiggle(0.25f);
                 StartCoroutine(AllowClicking());
+                // The first time, explain why (pauses the game until they press OK).
+                TeachingMoment.ShowOnce("blocked-by-sight", targettedObject, "SHE'S WATCHING!",
+                    "YOU CAN'T MESS WITH THINGS WHILE AMBER IS LOOKING AT THEM.\nWAIT FOR HER TO LOOK AWAY, THEN TRY AGAIN.");
             }
         };
 
@@ -150,6 +176,11 @@ public class ObjectInteraction : MonoBehaviour
         // Things she is looking at still get an outline, dimmer and tinted, so they read as "not right now".
         bool blocked = target != null && !can && IsBlockedBySight(target);
         Outline? want = (target != null && (can || blocked)) ? target.GetComponent<Outline>() : null;
+        // The pixel-art outline (ProPixelizer's own outline colour) is what actually shows on screen; the Outline
+        // component's extra pass barely does under the pixel effect. White = go ahead, tinted = she's watching.
+        // (A teaching moment owns the outline while it's up; pick up again afterwards.)
+        if (TeachingMoment.Showing) { _tintedRenderers.Clear(); _tinted = null; }
+        else TintPixelOutline((target != null && (can || blocked)) ? target : null, blocked ? blockedOutlineColor : Color.white);
         if (want != _hovered)
         {
             ClearHover();
@@ -168,6 +199,38 @@ public class ObjectInteraction : MonoBehaviour
             _hovered.OutlineWidth = blocked ? _hoveredWidth * blockedOutlineWidthScale : _hoveredWidth;
         }
     }
+    static readonly int PixelOutlineColorId = Shader.PropertyToID("_OutlineColor");
+    InteractableObject _tinted;
+    Color _tint;
+    readonly List<Renderer> _tintedRenderers = new List<Renderer>();
+    MaterialPropertyBlock _tintBlock;
+
+    void TintPixelOutline(InteractableObject target, Color colour)
+    {
+        if (target == _tinted && colour == _tint) return;
+        _tintBlock ??= new MaterialPropertyBlock();
+        // Put the last one back to its own outline colour.
+        foreach (var r in _tintedRenderers)
+        {
+            if (r == null || r.sharedMaterial == null || !r.sharedMaterial.HasProperty(PixelOutlineColorId)) continue;
+            r.GetPropertyBlock(_tintBlock);
+            _tintBlock.SetColor(PixelOutlineColorId, r.sharedMaterial.GetColor(PixelOutlineColorId));
+            r.SetPropertyBlock(_tintBlock);
+        }
+        _tintedRenderers.Clear();
+        _tinted = target;
+        _tint = colour;
+        if (target == null) return;
+        foreach (var r in target.GetComponentsInChildren<Renderer>())
+        {
+            if (r == null || r.sharedMaterial == null || !r.sharedMaterial.HasProperty(PixelOutlineColorId)) continue;
+            r.GetPropertyBlock(_tintBlock);
+            _tintBlock.SetColor(PixelOutlineColorId, colour);
+            r.SetPropertyBlock(_tintBlock);
+            _tintedRenderers.Add(r);
+        }
+    }
+
     void ClearHover()
     {
         if (_hovered == null) return;
@@ -246,6 +309,26 @@ public class ObjectInteraction : MonoBehaviour
     public void UseAsPlayer(InteractableObject o)
     {
         if (o == null || o.PlayerInteraction == null) return;
+        // Clocks ring until she turns them off; that annoys her rather than scaring her, so no "heard it".
+        if (o.TryGetComponent(out RingingClock clock) && clock.isActiveAndEnabled)
+        {
+            if (CanRingLocked(o)) { clock.Ring(); return; }
+            bool answers = clock.CanRingWhileLocked || clock.IsRinging;
+            RememberHowAmberLastSawIt(o);
+            if (clock.HasLinkedMove) clock.GhostSwitchingOff();
+            o.PlayerInteraction.StartAction();
+            if (answers)
+            {
+                // She's going to come over and look at it anyway: the hop isn't a close call.
+                if (!clock.HasLinkedMove) clock.Ring();
+                return;
+            }
+            // She can't come and turn it off (the morning wake-up, or bedtime): just one ring. Awake, it
+            // still annoys her; asleep, it's the alarm doing its job.
+            if (UIManager.Instance == null || !UIManager.Instance.IsShowing(UIElements.BubbleIcon.SLEEPING)) clock.AnnoyedFromAfar();
+            StartCoroutine(WatchForCloseCall(o));
+            return;
+        }
         RememberHowAmberLastSawIt(o);
         var visibleBefore = WatchesInstantSwap(o) ? SnapshotVisibility(o.gameObject.scene) : null;
         o.PlayerInteraction.StartAction();
@@ -264,6 +347,19 @@ public class ObjectInteraction : MonoBehaviour
         if (o.PlayerInteraction.CloseCall != Interaction.CloseCallRule.AppearsInSight) return false;
         if (Amber == null || !Amber.gameObject.activeInHierarchy) return false;
         return !(_lastCloseCall.TryGetValue(o, out float last) && Time.time - last < closeCallObjectCooldown);
+    }
+
+    /// <summary>The first close call: let her yelp first, then pause and explain.</summary>
+    IEnumerator TeachCloseCall(UnityEngine.Object what, bool heard)
+    {
+        if (TeachingMoment.Seen("close-call")) yield break;
+        yield return new WaitForSecondsRealtime(0.7f);
+        if (heard)
+            TeachingMoment.ShowOnce("close-call", what, "SHE HEARD THAT!",
+                "AMBER GETS SPOOKED WHEN THINGS HAPPEN RIGHT UNDER HER NOSE.", centred: true);
+        else
+            TeachingMoment.ShowOnce("close-call", what, "SHE SAW THAT!",
+                "AMBER GETS SPOOKED WHEN THINGS MOVE RIGHT IN FRONT OF HER.", centred: true);
     }
 
     /// <summary>Which renderers in the room are showing right now, and where.</summary>
@@ -293,7 +389,7 @@ public class ObjectInteraction : MonoBehaviour
                 if (!after.ContainsKey(kv.Key) && IsInAmberSightlines(kv.Value.center)) { seen = kv.Key; break; }
         if (seen == null) return;
         _lastCloseCall[o] = Time.time;
-        Spook(o, closeCallParanoia, "saw " + seen.name + (after.ContainsKey(seen) ? " appear" : " vanish"));
+        Spook(o, closeCallParanoia, "saw " + seen.name + (after.ContainsKey(seen) ? " appear" : " vanish"), true);
     }
 
     /// <summary>The player set off something loud. If Amber is here and awake, she hears it wherever she's looking.</summary>
@@ -306,11 +402,15 @@ public class ObjectInteraction : MonoBehaviour
         if (UIManager.Instance != null && UIManager.Instance.IsShowing(UIElements.BubbleIcon.SLEEPING)) return;
         if (_lastCloseCall.TryGetValue(o, out float last) && Time.time - last < closeCallObjectCooldown) return;
         _lastCloseCall[o] = Time.time;
-        Spook(o, heardItParanoia, "heard");
+        Spook(o, heardItParanoia, "heard", true);
     }
 
     /// <summary>Amber notices something off (a close call, or meddling found some other way).</summary>
-    public void Spook(UnityEngine.Object what, float amount, string how)
+    public void Spook(UnityEngine.Object what, float amount, string how) => Spook(what, amount, how, false);
+
+    /// <summary>Paranoia from Amber catching something. <paramref name="closeCall"/>: one of the player's own
+    /// actions (seen or heard); the first of those pauses to explain the mechanic.</summary>
+    void Spook(UnityEngine.Object what, float amount, string how, bool closeCall)
     {
         var data = StoryDatastore.Instance;
         if (data == null) return;
@@ -322,10 +422,13 @@ public class ObjectInteraction : MonoBehaviour
         // If she is already mid-gasp from something else, the paranoia still counts but she
         // doesn't yelp and jolt a second time.
         bool alreadyReacting = UIManager.Instance != null && UIManager.Instance.JustReacted(UIElements.BubbleIcon.PARANOID);
-        if (UIManager.Instance != null) UIManager.Instance.DisplayQuickReaction(UIElements.BubbleIcon.PARANOID, closeCallBubbleSeconds);
+        // A small icon of what set her off (a sound wave if she only heard it), so "paranoid" has a cause.
+        var accent = how == "heard" ? ReactionAccents.Get("sound") : ReactionAccents.For(what);
+        if (UIManager.Instance != null) UIManager.Instance.DisplayQuickReaction(UIElements.BubbleIcon.PARANOID, closeCallBubbleSeconds, accent);
         var shake = FindObjectOfType<CameraShake>();
         if (shake != null && !alreadyReacting) shake.ShakeCamera(0.12f, 0.03f);
         Debug.Log($"Close call ({how}) on {(what ? what.name : "?")}: paranoia +{gain} (now {data.Paranoia.Value}, {data.CloseCallParanoiaGiven}/{closeCallParanoiaCap} from close calls)");
+        if (closeCall) StartCoroutine(TeachCloseCall(what, how == "heard"));
     }
 
     /// <summary>
@@ -396,7 +499,7 @@ public class ObjectInteraction : MonoBehaviour
                 {
                     _asLastSeen.Remove(o);
                     _lastCloseCall[o] = Time.time;
-                    Spook(o, closeCallParanoia, "seen it move");
+                    Spook(o, closeCallParanoia, "seen it move", true);
                     break;
                 }
                 // Settled, but changed: does it look different from how she last saw it?
@@ -410,7 +513,7 @@ public class ObjectInteraction : MonoBehaviour
                     break;
                 }
                 _lastCloseCall[o] = Time.time;
-                Spook(o, closeCallParanoia, "seen it changed");
+                Spook(o, closeCallParanoia, "seen it changed", true);
                 break;
             }
             watched += Time.deltaTime;

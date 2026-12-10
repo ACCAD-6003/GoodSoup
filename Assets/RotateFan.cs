@@ -106,7 +106,7 @@ public class RotateFan : Interaction
         Vector3 toAmber = oi.Amber.position - transform.position; toAmber.y = 0f;
         Vector3 blow = transform.right; blow.y = 0f;
         if (toAmber.magnitude > breezeRange || Vector3.Angle(blow, toAmber) > breezeHalfAngle) return;
-        Assets.Scripts.UI.UIManager.Instance.DisplayQuickReaction(Assets.Scripts.UI.UIElements.BubbleIcon.COLD, 1.2f);
+        Assets.Scripts.UI.UIManager.Instance.DisplayQuickReaction(Assets.Scripts.UI.UIElements.BubbleIcon.COLD, 1.2f, ReactionAccents.Get("fan"));
     }
 
     public override void LoadData(StoryDatastore data)

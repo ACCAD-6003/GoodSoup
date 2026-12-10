@@ -173,6 +173,10 @@ public abstract class Interaction : MonoBehaviour
 	public virtual CloseCallRule CloseCall => CloseCallRule.SeenMoving;
 
 	/// <summary>True while the object is visibly in motion because of this interaction.</summary>
+	[Tooltip("Small icon in her reaction bubble when this sets her off (a file in Resources/Textures/BubbleIcons/Accents). Empty guesses from the object's name.")]
+	[SerializeField] string accentKey;
+	public string AccentKey => accentKey;
+
 	public virtual bool IsVisiblyMoving => IsInProgress && !usedUp;
 
 	[Tooltip("Loud enough that Amber notices it from anywhere in the room once she is awake (the alarm clock), even if she can't see it.")]

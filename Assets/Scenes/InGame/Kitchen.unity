@@ -3754,6 +3754,7 @@ GameObject:
   - component: {fileID: 137663094}
   - component: {fileID: 137663093}
   - component: {fileID: 137663097}
+  - component: {fileID: 137663098}
   m_Layer: 0
   m_Name: AlarmOnTable
   m_TagString: Untagged
@@ -3929,6 +3930,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 2833313792252944733}
   afterMoved: {fileID: 1813989708}
@@ -3960,6 +3962,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 2833313792252944733}
   afterMoved: {fileID: 1813989708}
@@ -3969,6 +3972,29 @@ MonoBehaviour:
   _optionalSrc: {fileID: 0}
   _optionalSoundForBeforeMovedToAfter: {fileID: 0}
   putBackAfterTime: 0
+--- !u!114 &137663098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137663091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ec3488f79718444acb8cbc7f349a1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RingingClock
+  ringLoop: {fileID: 8300000, guid: f5a0195a3f4cafb4da7e15958b83a2ec, type: 3}
+  ringVolume: 0.35
+  loopStart: 0
+  loopEnd: 0
+  offSound: {fileID: 8300000, guid: dd41fb97f7a5950408d164dcec661851, type: 3}
+  offVolume: 0.6
+  annoyance: 0.5
+  maxRingTime: 30
+  linkedMove: {fileID: 137663096}
+  amberMove: {fileID: 137663097}
+  standTile: {fileID: 0}
 --- !u!1 &158016215
 GameObject:
   m_ObjectHideFlags: 0
@@ -4924,6 +4950,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 1
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 527076175}
   afterMoved: {fileID: 377636894}
@@ -5008,6 +5035,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 527076175}
   afterMoved: {fileID: 377636894}
@@ -5317,6 +5345,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 181973391}
   afterMoved: {fileID: 1792435452}
@@ -5369,6 +5398,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 181973391}
   afterMoved: {fileID: 1792435452}
@@ -5521,6 +5551,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 1639671036}
   afterMoved: {fileID: 100326726}
@@ -7465,6 +7496,7 @@ GameObject:
   - component: {fileID: 215374008}
   - component: {fileID: 215374010}
   - component: {fileID: 215374009}
+  - component: {fileID: 215374011}
   m_Layer: 0
   m_Name: Cabinet4
   m_TagString: Untagged
@@ -7532,6 +7564,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 108537288}
   afterMoved: {fileID: 233584497}
@@ -7573,6 +7606,24 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!114 &215374011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215374005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ebecda116ba5e45961ea3b348d4800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TidyWhenSeen
+  move: {fileID: 0}
+  noticeAfter: 0.6
+  tidySound: {fileID: 8300000, guid: dd41fb97f7a5950408d164dcec661851, type: 3}
+  tidyVolume: 0.6
+  annoyance: 0.35
+  accent: cabinet
 --- !u!1 &227905019
 GameObject:
   m_ObjectHideFlags: 0
@@ -10220,6 +10271,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   slowMotion: 1.3
 --- !u!65 &316702203
@@ -18064,6 +18116,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 6959091832039013184}
   afterMoved: {fileID: 202629431}
@@ -19582,6 +19635,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 388822104}
   afterMoved: {fileID: 2833313792252944733}
@@ -20593,6 +20647,7 @@ GameObject:
   - component: {fileID: 425113141}
   - component: {fileID: 425113143}
   - component: {fileID: 425113142}
+  - component: {fileID: 425113144}
   m_Layer: 0
   m_Name: Cabinet3
   m_TagString: Untagged
@@ -20660,6 +20715,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 2112273250}
   afterMoved: {fileID: 1129005134}
@@ -20701,6 +20757,24 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!114 &425113144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 425113138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ebecda116ba5e45961ea3b348d4800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TidyWhenSeen
+  move: {fileID: 0}
+  noticeAfter: 0.6
+  tidySound: {fileID: 8300000, guid: dd41fb97f7a5950408d164dcec661851, type: 3}
+  tidyVolume: 0.6
+  annoyance: 0.35
+  accent: cabinet
 --- !u!1 &428194756
 GameObject:
   m_ObjectHideFlags: 0
@@ -27742,6 +27816,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 1508312659}
   afterMoved: {fileID: 491423966}
@@ -29453,6 +29528,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 518363340}
   afterMoved: {fileID: 361292910}
@@ -30792,6 +30868,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 977229830}
 --- !u!114 &643007837
@@ -42771,6 +42848,7 @@ GameObject:
   - component: {fileID: 925114820}
   - component: {fileID: 925114822}
   - component: {fileID: 925114821}
+  - component: {fileID: 925114823}
   m_Layer: 0
   m_Name: Cabinet6
   m_TagString: Untagged
@@ -42838,6 +42916,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 1757950964}
   afterMoved: {fileID: 1954951707}
@@ -42879,6 +42958,24 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!114 &925114823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 925114817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ebecda116ba5e45961ea3b348d4800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TidyWhenSeen
+  move: {fileID: 0}
+  noticeAfter: 0.6
+  tidySound: {fileID: 8300000, guid: dd41fb97f7a5950408d164dcec661851, type: 3}
+  tidyVolume: 0.6
+  annoyance: 0.35
+  accent: cabinet
 --- !u!1 &925978829
 GameObject:
   m_ObjectHideFlags: 0
@@ -53244,6 +53341,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 360104583}
   afterMoved: {fileID: 1201624976}
@@ -61559,6 +61657,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 1836180309}
   afterMoved: {fileID: 542324081}
@@ -62228,6 +62327,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 2057912313}
   afterMoved: {fileID: 607074259}
@@ -62349,6 +62449,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 897269158}
   afterMoved: {fileID: 1133670075}
@@ -68111,6 +68212,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   sprites: {fileID: 919132147861321165}
   tempImage: {fileID: 1156645212}
@@ -68916,6 +69018,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 52297021}
   afterMoved: {fileID: 894723301}
@@ -74990,6 +75093,7 @@ GameObject:
   - component: {fileID: 1624336556}
   - component: {fileID: 1624336558}
   - component: {fileID: 1624336557}
+  - component: {fileID: 1624336559}
   m_Layer: 0
   m_Name: Cabinet8
   m_TagString: Untagged
@@ -75057,6 +75161,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 1119677037}
   afterMoved: {fileID: 1540308349}
@@ -75098,6 +75203,24 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!114 &1624336559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1624336553}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ebecda116ba5e45961ea3b348d4800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TidyWhenSeen
+  move: {fileID: 0}
+  noticeAfter: 0.6
+  tidySound: {fileID: 8300000, guid: dd41fb97f7a5950408d164dcec661851, type: 3}
+  tidyVolume: 0.6
+  annoyance: 0.35
+  accent: cabinet
 --- !u!1 &1624631641
 GameObject:
   m_ObjectHideFlags: 0
@@ -77822,6 +77945,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 1501850432}
   afterMoved: {fileID: 1386354588}
@@ -78186,6 +78310,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 306203448}
 --- !u!114 &1636599180
@@ -86496,6 +86621,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   slowMotion: 1.3
 --- !u!65 &1817547441
@@ -92774,6 +92900,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   closedDoor: {fileID: 1649303173}
   openDoor: {fileID: 291813132}
@@ -94308,6 +94435,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 1478828454}
 --- !u!114 &2010605425
@@ -103541,6 +103669,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 1
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   sprites: {fileID: 919132147861321165}
   tempImage: {fileID: 1156645212}
@@ -103799,6 +103928,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 1534033860}
 --- !u!114 &1054951252293896648

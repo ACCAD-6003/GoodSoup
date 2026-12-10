@@ -35,6 +35,8 @@ namespace Assets.Scripts.AI
         private Vector3 _homeLocalPosition, _homeLocalScale;
 
         void Awake() {
+            // She's moved by the grid; her animations' root motion would only drift the model (she'd sink).
+            PinnedRootMotion.PinAll(_mount);
             if (_enabledOnLoad && StoryDatastore.Instance.CurrentGamePhase.Value == GamePhase.TUTORIAL_BEDROOM) {
                 PerformMount();
                 return;
@@ -53,6 +55,9 @@ namespace Assets.Scripts.AI
         }
         /// <summary>True while this pose of Amber is the one showing.</summary>
         public bool IsShowing => _mount != null && _mount.activeInHierarchy;
+        /// <summary>True while this pose is part-way through swapping in.</summary>
+        public bool IsSwitching => _switching && isActiveAndEnabled;
+        private bool _switching;
 
         public void RefreshAmberAppearance() {
 
@@ -67,6 +72,7 @@ namespace Assets.Scripts.AI
             }
         }
         private IEnumerator MountWithDelay() {
+            _switching = true;
             // The pose that is currently showing, if any.
             AmberMount outgoing = null;
             foreach (AmberMount mount in FindObjectsOfType<AmberMount>())
@@ -116,6 +122,7 @@ namespace Assets.Scripts.AI
             {
                 yield return new WaitForSeconds(HalfSwapSeconds);
             }
+            _switching = false;
             CompletedMounting?.Invoke();
         }
         public void UnMount() {

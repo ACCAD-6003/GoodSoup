@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -176,8 +176,49 @@ namespace Assets.Scripts.UI
             if (_bounce != null) { StopCoroutine(_bounce); _bounce = null; }
             bubble.transform.localScale = _bubbleRestingScale;
             bubble.mainIcon.sprite = null;
-            bubble.secondaryIcon.sprite = null;
+            SetAccent(null);
             bubble.gameObject.SetActive(false);
+        }
+
+        // ---- Accent: a small icon of whatever caused the reaction, in the bubble's corner ----------------------
+        private Sprite _accentForNext;
+        private bool _accentPlaced;
+        // Badge size and inset from the bubble's bottom-right corner, in the bubble's own units (the icon is 70x63).
+        private const float AccentSize = 22f;
+        private static readonly Vector2 AccentNudge = new Vector2(-9f, 9f);
+
+        private void SetAccent(Sprite accent)
+        {
+            if (bubble == null || bubble.secondaryIcon == null) return;
+            if (!_accentPlaced && accent != null)
+            {
+                // The spare slot sits over the main icon at full size; make it a small badge in the corner instead.
+                _accentPlaced = true;
+                var rt = bubble.secondaryIcon.rectTransform;
+                var main = bubble.mainIcon.rectTransform;
+                rt.SetParent(main.parent, false);
+                rt.SetAsLastSibling();
+                rt.anchorMin = rt.anchorMax = main.anchorMin;
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.localScale = Vector3.one;
+                rt.sizeDelta = new Vector2(AccentSize, AccentSize);
+                rt.anchoredPosition = main.anchoredPosition + new Vector2(main.sizeDelta.x * 0.5f, -main.sizeDelta.y * 0.5f) + AccentNudge;
+                bubble.secondaryIcon.raycastTarget = false;
+            }
+            bubble.secondaryIcon.sprite = accent;
+            bubble.secondaryIcon.enabled = accent != null;
+            if (accent != null) bubble.secondaryIcon.preserveAspect = true;
+        }
+
+        /// <summary>A quick reaction with a small icon of its cause in the corner (see ReactionAccents).</summary>
+        public void DisplayQuickReaction(BubbleIcon icon, float seconds, Sprite accent)
+        {
+            bool repeat = JustReacted(icon);
+            _accentForNext = accent;
+            DisplayQuickReaction(icon, seconds);
+            _accentForNext = null;
+            // Same scare again moments later: the bubble stays up, but show what set her off this time.
+            if (repeat && accent != null) SetAccent(accent);
         }
         private void DisplayIcon(BubbleIcon icon) {
             if (icons.Bubbles == null || !icons.Bubbles.TryGetValue(icon, out var iconData))
@@ -188,6 +229,8 @@ namespace Assets.Scripts.UI
             }
             bubble.gameObject.SetActive(true);
 			bubble.mainIcon.sprite = iconData.icon;
+			SetAccent(_accentForNext);
+			_accentForNext = null;
 			_shownIcon = icon;
 			_shownAt = Time.unscaledTime;
 			// Every bubble lands with a small pop; her voice varies a touch unless a mood change just set its pitch.

@@ -161,8 +161,19 @@ public class FuckedUpLightCone : MonoBehaviour
         }
     }
 
+    MeshRenderer _renderer;
+    bool _hiddenWhileAsleep;
+
     void LateUpdate()
     {
+        // No cone while she's asleep at the start: she isn't looking at anything.
+        if (_renderer == null) { _renderer = GetComponent<MeshRenderer>(); if (_renderer == null) _renderer = GetComponentInChildren<MeshRenderer>(); }
+        if (_renderer != null)
+        {
+            bool asleep = ObjectInteraction.AmberAsleepInBed;
+            if (asleep && _renderer.enabled) { _renderer.enabled = false; _hiddenWhileAsleep = true; }
+            else if (!asleep && _hiddenWhileAsleep) { _renderer.enabled = true; _hiddenWhileAsleep = false; }
+        }
         if (_material == null) return;
         if (_boundsDirty) RefreshRoomBounds();
 

@@ -19,6 +19,8 @@ public class Globals {
 
     public static Dictionary<Ending, int> UnlockedEndings = new();
     public static List<Ending> EndingHintChecked = new();
+    // One-time tips already shown (see TeachingMoment), so each only appears on the first run.
+    public static List<string> TipsSeen = new();
 	public static bool StopwatchUnlocked = false;
 	public static float Volume = 0.5f;
 
@@ -34,6 +36,7 @@ public class Globals {
 		{
 			UnlockedEndings = Globals.UnlockedEndings,
 			EndingHintChecked = Globals.EndingHintChecked,
+			TipsSeen = Globals.TipsSeen,
 			StopwatchUnlocked = Globals.StopwatchUnlocked,
 			Volume = Globals.Volume
 		};
@@ -92,6 +95,7 @@ public class Globals {
 				// Older / partial save files may be missing fields.
 				Globals.UnlockedEndings = data.UnlockedEndings ?? new();
 				Globals.EndingHintChecked = data.EndingHintChecked ?? new();
+				Globals.TipsSeen = data.TipsSeen ?? new();
 				Globals.StopwatchUnlocked = data.StopwatchUnlocked;
 				Globals.Volume = data.Volume;
 			}
@@ -113,6 +117,7 @@ public class Globals {
 	{
 		public Dictionary<Ending, int> UnlockedEndings;
 		public List<Ending> EndingHintChecked;
+		public List<string> TipsSeen;
 		public bool StopwatchUnlocked;
 		public float Volume = 0.5f;
 	}

@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class PullObjectWithPhysics : Interaction
 {
+    // Blowing the books over in the morning, while she's asleep. (A single pulled book is just WaitForBookHit's small one.)
+    const float BlownBooksAnnoyance = 2f;
     [Header("Pull Settings")]
     [Tooltip("These are modifiers for the book pull out sequence, not the blow settings.")]
     public float moveDistance = 1.184389f;
@@ -103,11 +105,14 @@ public class PullObjectWithPhysics : Interaction
         if (_blown)
         {
             Debug.Log("Blown book has collided");
+            bool firstBlown = !StoryDatastore.Instance.BooksBlown.Value;
             StoryDatastore.Instance.BooksBlown.Value = true;
-            if (StoryDatastore.Instance.CurrentGamePhase.Value == GamePhase.TUTORIAL_BEDROOM && !StoryDatastore.Instance.AmberOutOfBed.Value)
+            // Blowing the shelf of books onto the floor to wake her is the rude way: one big annoyance (on top of
+            // the small one for being woken by a book), however many books come down.
+            if (firstBlown && StoryDatastore.Instance.CurrentGamePhase.Value == GamePhase.TUTORIAL_BEDROOM && !StoryDatastore.Instance.AmberOutOfBed.Value)
             {
-                Debug.Log("Blown book has caused the annoyance to increase.");
-                StoryDatastore.Instance.Annoyance.Value += 0.5f;
+                Debug.Log("Blown books have caused the annoyance to increase.");
+                StoryDatastore.Instance.Annoyance.Value += BlownBooksAnnoyance;
             }
         }
         if (interactionToFinishOnceCollisionHits != null)

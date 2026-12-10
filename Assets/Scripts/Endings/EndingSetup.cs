@@ -137,14 +137,18 @@ public class EndingSetup : SerializedMonoBehaviour
     }
     void ConstructStarAssigner() {
         // Create star assigner dictionary
-        starAssigner.Add(Ending.PARANOID, new StatBasedEnding(StoryDatastore.Instance.Paranoia, 12f));
-        starAssigner.Add(Ending.GOOD_ENDING, new StatBasedEnding(StoryDatastore.Instance.Happiness, 15f));
-        starAssigner.Add(Ending.BAD_ENDING, new StatBasedEnding(StoryDatastore.Instance.Annoyance, 10f));
+        starAssigner.Add(Ending.PARANOID, new StatBasedEnding(() => StoryDatastore.Instance.Paranoia.Value, 12.5f));
+        // The two happy endings rate different kinds of help. A Solid Day: her chores and meals (towel 2, brush 1,
+        // hamper 2, outfit 2, good food 3 = 10), not the email. Academic Weapon (nice email + good souffle): her
+        // whole day, so 5 stars means school and chores (email 5 + food 3 + chores 7 = 15).
+        var data = StoryDatastore.Instance;
+        starAssigner.Add(Ending.GOOD_ENDING, new StatBasedEnding(() => data.Happiness.Value - data.EmailHappiness, 10f));
+        starAssigner.Add(Ending.ACADEMIC_WEAPON, new StatBasedEnding(() => data.Happiness.Value, 15f));
+        starAssigner.Add(Ending.BAD_ENDING, new StatBasedEnding(() => StoryDatastore.Instance.Annoyance.Value, 10f));
 
         starAssigner.Add(Ending.GOOD_SOUP, new InstantFiveStarEnding());
         starAssigner.Add(Ending.KICKED_OUT_OF_COLLEGE, new InstantFiveStarEnding());
         starAssigner.Add(Ending.FAR_CRY, new InstantFiveStarEnding());
-        starAssigner.Add(Ending.ACADEMIC_WEAPON, new InstantFiveStarEnding());
         starAssigner.Add(Ending.LOCKED_OUT, new InstantFiveStarEnding());
         starAssigner.Add(Ending.TOUCH_GRASS, new InstantFiveStarEnding());
         starAssigner.Add(Ending.BURNT_DOWN, new InstantFiveStarEnding());
@@ -214,14 +218,15 @@ public class EndingSetup : SerializedMonoBehaviour
         }
     }
     class StatBasedEnding : EndingStars {
-        StoryData<float> data;
+        System.Func<float> value;
         float valueToGetFiveStars;
-        public StatBasedEnding(StoryData<float> data, float valueToGetFiveStars) {
-            this.data = data;
+        public StatBasedEnding(System.Func<float> value, float valueToGetFiveStars) {
+            this.value = value;
             this.valueToGetFiveStars = valueToGetFiveStars;
         }
         public int GetStars() {
-            int stars = Mathf.FloorToInt((data.Value / valueToGetFiveStars) * 5f);
+            // The small epsilon keeps e.g. 9.999... from flooring a full score down a star.
+            int stars = Mathf.FloorToInt((value() / valueToGetFiveStars) * 5f + 0.0001f);
             stars = Mathf.Max(stars, 1);
             stars = Mathf.Min(stars, 5);
             return stars;

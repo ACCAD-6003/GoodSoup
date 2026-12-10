@@ -24703,7 +24703,9 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
+  slowMotion: 1.3
 --- !u!114 &81852291
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26211,7 +26213,9 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
+  slowMotion: 1.3
 --- !u!114 &106693095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37185,6 +37189,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 827979557}
 --- !u!1 &180239315
@@ -38562,6 +38567,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ed2f4e3d72c39b0488f0263466438784, type: 3}
       insertIndex: -1
       addedObject: {fileID: 201406657}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ed2f4e3d72c39b0488f0263466438784, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 201406659}
   m_SourcePrefab: {fileID: 100100000, guid: ed2f4e3d72c39b0488f0263466438784, type: 3}
 --- !u!4 &201406653 stripped
 Transform:
@@ -38595,7 +38603,9 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 1
+  slowMotion: 1.3
 --- !u!114 &201406656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38649,6 +38659,29 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.25008327, y: 0.15481445, z: 0.16808389}
   m_Center: {x: 0.020769136, y: -0.0006580025, z: 0.029849648}
+--- !u!114 &201406659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 201406654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ec3488f79718444acb8cbc7f349a1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RingingClock
+  ringLoop: {fileID: 8300000, guid: fad79839acda8aa4391a0020ce40f125, type: 3}
+  ringVolume: 0.26
+  loopStart: 0.2
+  loopEnd: 3.05
+  offSound: {fileID: 8300000, guid: dd41fb97f7a5950408d164dcec661851, type: 3}
+  offVolume: 0.6
+  annoyance: 0.5
+  maxRingTime: 30
+  linkedMove: {fileID: 0}
+  amberMove: {fileID: 0}
+  standTile: {fileID: 0}
 --- !u!1 &201985185
 GameObject:
   m_ObjectHideFlags: 0
@@ -39181,6 +39214,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 2077753806}
 --- !u!114 &204035371
@@ -50509,6 +50543,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 1685697162}
 --- !u!114 &319263178
@@ -55976,6 +56011,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 502386413}
   afterMoved: {fileID: 256297227}
@@ -71804,6 +71840,7 @@ MonoBehaviour:
   _storyData: 17
   _necessaryValueToSkip: TRUE
   _skipIfDNE: 0
+  _alsoSkipAfterSchool: 0
 --- !u!4 &560226703
 Transform:
   m_ObjectHideFlags: 0
@@ -72116,6 +72153,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   stateOne: {fileID: 562083396}
   stateTwo: {fileID: 562083395}
@@ -72173,6 +72211,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   stateOne: {fileID: 562083396}
   stateTwo: {fileID: 562083395}
@@ -73639,6 +73678,7 @@ MonoBehaviour:
   _storyData: 3
   _necessaryValueToSkip: NOTHING_CHANGED
   _skipIfDNE: 0
+  _alsoSkipAfterSchool: 0
 --- !u!1 &587824078
 GameObject:
   m_ObjectHideFlags: 0
@@ -83105,6 +83145,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 1835856302}
 --- !u!114 &659377396
@@ -88787,6 +88828,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 247907747}
   afterMoved: {fileID: 297114909}
@@ -89250,6 +89292,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   _backpackInWorld: {fileID: 919132149429908919}
 --- !u!114 &709543147
@@ -92355,6 +92398,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 320314062}
   afterMoved: {fileID: 80769403}
@@ -99511,6 +99555,7 @@ MonoBehaviour:
   _storyData: 7
   _necessaryValueToSkip: BEFORE_AMBER_LEAVES
   _skipIfDNE: 1
+  _alsoSkipAfterSchool: 0
 --- !u!114 &873464919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104735,6 +104780,7 @@ MonoBehaviour:
   _storyData: 7
   _necessaryValueToSkip: SLEEP_TIME
   _skipIfDNE: 0
+  _alsoSkipAfterSchool: 0
 --- !u!1001 &947045595
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -105520,6 +105566,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   shirtsOnBed: {fileID: 1860706361956912719}
 --- !u!114 &969151723
@@ -109999,6 +110046,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 813792280}
 --- !u!114 &1039872761
@@ -119527,6 +119575,7 @@ MonoBehaviour:
   _storyData: 2
   _necessaryValueToSkip: TRUE
   _skipIfDNE: 0
+  _alsoSkipAfterSchool: 0
 --- !u!114 &1144903084
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144814,6 +144863,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   PCUI: {fileID: 1863159116}
   EmailHUDElement: {fileID: 1132240763}
@@ -145020,6 +145070,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
 --- !u!82 &1550693236
 AudioSource:
@@ -146274,7 +146325,9 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _toFraction: 0.3
-  _seconds: 1.5
+  _dimOnLoadDuring: 4
+  _moonlight: {r: 0.55, g: 0.68, b: 1, a: 1}
+  _coolOthers: 0.45
 --- !u!1 &1573449345
 GameObject:
   m_ObjectHideFlags: 0
@@ -153676,6 +153729,7 @@ MonoBehaviour:
   _storyData: 20
   _necessaryValueToSkip: TRUE
   _skipIfDNE: 0
+  _alsoSkipAfterSchool: 0
 --- !u!114 &1646102920
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155892,6 +155946,7 @@ MonoBehaviour:
   _storyData: 2
   _necessaryValueToSkip: TRUE
   _skipIfDNE: 0
+  _alsoSkipAfterSchool: 1
 --- !u!114 &1675493201
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158039,6 +158094,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   beforeMoved: {fileID: 919132147918115202}
   afterMoved: {fileID: 2112885363}
@@ -158119,6 +158175,7 @@ MonoBehaviour:
   isPlayer: 0
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
 --- !u!1 &1712602535
 GameObject:
@@ -163645,6 +163702,7 @@ MonoBehaviour:
   _storyData: 7
   _necessaryValueToSkip: TUTORIAL_BEDROOM
   _skipIfDNE: 1
+  _alsoSkipAfterSchool: 0
 --- !u!114 &1805729846
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171846,7 +171904,9 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
+  slowMotion: 1.3
 --- !u!114 &1924174959
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -173885,7 +173945,9 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
+  slowMotion: 1.3
 --- !u!65 &1957149696
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -187287,6 +187349,7 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
   popUp: {fileID: 578114470}
 --- !u!33 &3260616447125985107
@@ -190873,7 +190936,9 @@ MonoBehaviour:
   isPlayer: 1
   _isInProgress: 0
   fadeDuration: 1
+  accentKey: 
   amberHearsIt: 0
+  slowMotion: 1.3
 --- !u!114 &9158427294574831008
 MonoBehaviour:
   m_ObjectHideFlags: 0

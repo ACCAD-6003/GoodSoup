@@ -26,15 +26,13 @@ public class TitleLetters : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float popVolume = 0.6f;
     [Tooltip("How long into the Fall animation she leaves the letter (the yell lines up with this).")]
     [SerializeField] float yellDelay = 0.15f;
-    [Tooltip("Hover outline on the letters.")]
+    [Tooltip("Hover outline on the letters and Amber (ProPixelizer's own outline, recoloured while hovered).")]
     [SerializeField] Color outlineColour = Color.white;
-    [SerializeField, Range(0f, 10f)] float outlineWidth = 4f;
     [Tooltip("Screen shake when she's knocked off and when she lands, in world units at the title's scale.")]
     [SerializeField] float knockShake = 14f;
     [SerializeField] float landShake = 22f;
-    [SerializeField] Color[] flashColours = { new Color(1f, 0.55f, 0.85f), new Color(1f, 0.93f, 0.45f), new Color(0.6f, 1f, 0.7f), Color.white };
 
-    enum Reaction { Hop, Spin, Flash, Wobble }
+    enum Reaction { Hop, Spin, Wobble }
 
     // Stepped (held-frame) timings, to match the rest of the game's stop-motion feel.
     const float FrameTime = 0.05f;
@@ -46,7 +44,6 @@ public class TitleLetters : MonoBehaviour
         public Vector3 appliedLocalOffset;
         public Quaternion appliedSpin = Quaternion.identity;
         public float appliedScale = 1f;
-        public Outline outline;
         public Vector3 offsetWorld;      // added to its resting world position
         public float spinDegrees;        // about the camera's view axis
         public float scale = 1f;
@@ -56,22 +53,29 @@ public class TitleLetters : MonoBehaviour
     }
 
     LetterState _hovered;
+    Renderer[] _amberRenderers;
+    bool _amberHovered;
+    static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
     readonly Dictionary<Transform, LetterState> _states = new Dictionary<Transform, LetterState>();
-    MaterialPropertyBlock _block;
     Camera _cam;
     GoodSoupBobbing _bobbing;
     bool _amberFalling;
-    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-    static readonly int ColorId = Shader.PropertyToID("_Color");
     static readonly int FallState = Animator.StringToHash("fall");
 
     void Awake()
     {
-        _block = new MaterialPropertyBlock();
         _bobbing = GetComponent<GoodSoupBobbing>();
         if (letters.Count == 0)
             foreach (Transform child in transform)
                 if (child.gameObject.activeSelf && child.GetComponent<MeshRenderer>() != null) letters.Add(child);
+        // The Outline script's extra passes don't survive ProPixelizer, so hover recolours ProPixelizer's own
+        // outline instead. Amber's Outline component never showed; turn it off so it costs nothing.
+        if (amber != null)
+        {
+            var old = amber.GetComponent<Outline>();
+            if (old != null) old.enabled = false;
+            _amberRenderers = amber.GetComponentsInChildren<Renderer>(true);
+        }
         foreach (var letter in letters)
         {
             if (letter == null) continue;
@@ -89,20 +93,10 @@ public class TitleLetters : MonoBehaviour
                     box.size = new Vector3(Mathf.Max(size.x, thick), Mathf.Max(size.y, thick), Mathf.Max(size.z, thick));
                 }
             }
-            var outline = letter.GetComponent<Outline>();
-            if (outline == null)
-            {
-                outline = letter.gameObject.AddComponent<Outline>();
-                outline.OutlineMode = Outline.Mode.OutlineVisible;
-                outline.OutlineColor = outlineColour;
-                outline.OutlineWidth = outlineWidth;
-            }
-            outline.enabled = false;
             _states[letter] = new LetterState
             {
                 t = letter,
                 renderers = letter.GetComponentsInChildren<Renderer>(),
-                outline = outline,
             };
         }
     }
@@ -117,6 +111,8 @@ public class TitleLetters : MonoBehaviour
         Transform hoverLetter = null; bool hoverAmber = false;
         if (live && !OverButton()) Pick(out hoverLetter, out hoverAmber);
         SetHover(hoverLetter != null ? _states[hoverLetter] : null);
+        bool amberHover = hoverAmber && !_amberFalling;
+        if (amberHover != _amberHovered) { _amberHovered = amberHover; Highlight(_amberRenderers, amberHover); }
 
         if (!Input.GetMouseButtonDown(0) || (hoverLetter == null && !hoverAmber)) return;
         GhostHand.Wiggle(0.25f);
@@ -128,9 +124,26 @@ public class TitleLetters : MonoBehaviour
     void SetHover(LetterState s)
     {
         if (s == _hovered) return;
-        if (_hovered != null && _hovered.outline != null) _hovered.outline.enabled = false;
+        if (_hovered != null) Highlight(_hovered.renderers, false);
         _hovered = s;
-        if (_hovered != null && _hovered.outline != null) _hovered.outline.enabled = true;
+        if (_hovered != null) Highlight(_hovered.renderers, true);
+    }
+
+    MaterialPropertyBlock _block;
+
+    /// <summary>Recolours ProPixelizer's outline on these renderers (or puts the material's own colour back).</summary>
+    void Highlight(Renderer[] renderers, bool on)
+    {
+        if (renderers == null) return;
+        _block ??= new MaterialPropertyBlock();
+        foreach (var r in renderers)
+        {
+            if (r == null || r.sharedMaterial == null || !r.sharedMaterial.HasProperty(OutlineColorId)) continue;
+            r.GetPropertyBlock(_block);
+            if (on) _block.SetColor(OutlineColorId, outlineColour);
+            else _block.SetColor(OutlineColorId, r.sharedMaterial.GetColor(OutlineColorId));
+            r.SetPropertyBlock(_block);
+        }
     }
 
     void Pick(out Transform hitLetter, out bool hitAmber)
@@ -165,18 +178,19 @@ public class TitleLetters : MonoBehaviour
     void React(LetterState s)
     {
         // A different reaction from last time, so mashing one letter stays fun.
-        // The soup bowl already spins on its own (GoodSoupBobbing), so it only hops and flashes.
+        // The soup bowl already spins on its own (GoodSoupBobbing), so it only hops.
         bool isSoup = _bobbing != null && _bobbing.soup != null && s.t == _bobbing.soup.transform;
-        Reaction r;
-        do r = isSoup ? (Random.value < 0.5f ? Reaction.Hop : Reaction.Flash) : (Reaction)Random.Range(0, 4);
-        while (r == s.last);
+        Reaction[] options = { Reaction.Hop, Reaction.Spin, Reaction.Wobble };
+        Reaction r = Reaction.Hop;
+        if (!isSoup)
+            do r = options[Random.Range(0, options.Length)];
+            while (r == s.last);
         s.last = r;
         if (s.running != null) { StopCoroutine(s.running); Settle(s); }
         s.running = StartCoroutine(r switch
         {
             Reaction.Hop => Hop(s),
             Reaction.Spin => Spin(s),
-            Reaction.Flash => Flash(s),
             _ => Wobble(s),
         });
     }
@@ -184,7 +198,6 @@ public class TitleLetters : MonoBehaviour
     void Settle(LetterState s)
     {
         s.offsetWorld = Vector3.zero; s.spinDegrees = 0f; s.scale = 1f;
-        SetTint(s, null);
     }
 
     IEnumerator Hop(LetterState s)
@@ -214,19 +227,6 @@ public class TitleLetters : MonoBehaviour
         Settle(s); s.running = null;
     }
 
-    IEnumerator Flash(LetterState s)
-    {
-        Color c = flashColours.Length > 0 ? flashColours[Random.Range(0, flashColours.Length)] : Color.white;
-        for (int blink = 0; blink < 3; blink++)
-        {
-            SetTint(s, c); s.scale = 1.08f;
-            yield return new WaitForSeconds(FrameTime * 2f);
-            SetTint(s, null); s.scale = 1f;
-            yield return new WaitForSeconds(FrameTime * 1.5f);
-        }
-        Settle(s); s.running = null;
-    }
-
     IEnumerator Wobble(LetterState s)
     {
         float[] angles = { 14f, -11f, 8f, -5f, 3f, 0f };
@@ -236,19 +236,6 @@ public class TitleLetters : MonoBehaviour
             yield return new WaitForSeconds(FrameTime);
         }
         Settle(s); s.running = null;
-    }
-
-    void SetTint(LetterState s, Color? tint)
-    {
-        foreach (var r in s.renderers)
-        {
-            if (r == null) continue;
-            if (tint == null) { r.SetPropertyBlock(null); continue; }
-            r.GetPropertyBlock(_block);
-            _block.SetColor(BaseColorId, tint.Value);
-            _block.SetColor(ColorId, tint.Value);
-            r.SetPropertyBlock(_block);
-        }
     }
 
     void LateUpdate()

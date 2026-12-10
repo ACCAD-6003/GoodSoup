@@ -19,6 +19,8 @@ public class PauseScreen : MonoBehaviour
 	}
 	public void Update()
 	{
+		// A teaching moment has its own pause; Escape there just closes it.
+		if (TeachingMoment.Showing || TeachingMoment.ClosedFrame == Time.frameCount) return;
 		if (Input.GetKeyDown(KeyCode.Escape)) {
 			if (Paused) {
 				Resume();
